@@ -10,14 +10,12 @@ A methodology for autonomous and human-in-the-loop *novel* security research, di
 ## The core loop
 
 ```
-                 ┌──────────────────────────────────────────┐
-                 v                                          │
-  ┌───────────┐    ┌────────────┐    ┌───────────────┐    ┌─┴───────┐
-  │  IDEATION  │ -> │ EVALUATION │ -> │ WEAPONIZATION │ <->│ CASCADE │
-  │ hypotheses │    │ prove/fail │    │ real impact   │    │ feed    │
-  └───────────┘    └────────────┘    └───────────────┘    │ findings│
-                                                           │ back in │
-                                                           └─────────┘
+   ┌────────────┐     ┌────────────┐     ┌───────────────┐     ┌─────────┐
+   │  IDEATION  │ --> │ EVALUATION │ --> │ WEAPONIZATION │ <-> │ CASCADE │
+   │ hypotheses │     │ prove/fail │     │  real impact  │     │   loop  │
+   └─────┬──────┘     └────────────┘     └───────────────┘     └───┬─────┘
+         ^                                                         │
+         └────────────────── findings feed back ───────────────────┘
 ```
 
 - **Ideation** — invent *hypotheses*: testable ideas that might work. Uses **micro-inspiration**. Read `references/ideation.md`.

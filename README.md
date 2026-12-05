@@ -3,14 +3,12 @@
 A methodology skill for conducting **novel security research** — inventing new attack techniques, testing them at scale, weaponizing proven findings, and cascading discoveries into further research — built for AI-driven research loops (OpenCode/Claude-style agents) with a human researcher at the cascade.
 
 ```
-                 ┌──────────────────────────────────────────┐
-                 v                                          │
-  ┌───────────┐    ┌────────────┐    ┌───────────────┐    ┌─┴───────┐
-  │  IDEATION  │ -> │ EVALUATION │ -> │ WEAPONIZATION │ <->│ CASCADE │
-  │ hypotheses │    │ prove/fail │    │ real impact   │    │ feed    │
-  └───────────┘    └────────────┘    └───────────────┘    │ findings│
-                                                           │ back in │
-                                                           └─────────┘
+   ┌────────────┐     ┌────────────┐     ┌───────────────┐     ┌─────────┐
+   │  IDEATION  │ --> │ EVALUATION │ --> │ WEAPONIZATION │ <-> │ CASCADE │
+   │ hypotheses │     │ prove/fail │     │  real impact  │     │   loop  │
+   └─────┬──────┘     └────────────┘     └───────────────┘     └───┬─────┘
+         ^                                                         │
+         └────────────────── findings feed back ───────────────────┘
 ```
 
 Distilled from James Kettle's HTTP Terminator research ([*Can AI do novel security research?*](https://portswigger.net/research/can-ai-do-novel-security-research), PortSwigger, Black Hat USA 2026), then **validated empirically** across a multi-tier test campaign: technique-rediscovery benchmarks (2/5 vs 0/5 baseline on Kettle's own benchmark question), a planted ground-truth evaluation harness (5/5), a full-loop dry run (10/10 process rubric), real Docker-hosted production stacks (an independently re-verified HAProxy obs-fold finding), a PortSwigger Academy lab progression (**5/6 solved, zero solution leakage**), and a non-HTTP protocol run against Redis 8.12.1 (three filing-ready upstream findings, including a cross-principal push-injection issue, plus a source-confirmed docs-vs-implementation divergence).

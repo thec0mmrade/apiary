@@ -86,7 +86,7 @@ For a novel-research project, prefer weaponization routes that are themselves un
 ## Upstream disclosure (target = a product you own, not a bounty target)
 
 - **Channel by bar**: memory-safety, cross-tenant, or auth-bypass findings → the project's security address/channel. Robustness, conformance, docs-vs-implementation divergence, or trust-boundary questions about documented features → the public issue tracker. When in doubt, ask the project first.
-- **Draft structure** (worked examples: `tests/tier3-redis/upstream-issues/`):
+- **Draft structure** (developed through four filing-ready drafts produced during this skill's validation campaign — Redis ×3, memcached ×1; kept in the author's research record, not published pre-contact):
   - Exact-version environment block
   - Minimal repro as console blocks — the exact commands as run, copy-pasteable
   - Observed vs expected behavior, side by side

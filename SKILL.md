@@ -98,7 +98,7 @@ For HTTP desync / request smuggling research, read `references/desync-pack.md` �
 ## Supplementary references
 
 - `references/technique-harvest.md` — a cascade artifact: reflection-free input-transformation detection techniques harvested from benchmark trial outputs (organized by oracle family, with convergence markers). Use it as (a) a rule-out/known-technique list for that research area, and (b) an example of what a harvest pass looks like.
-- `tests/README.md` + `tests/lab-fixture/` — how to test this skill: a ground-truth lab fixture for the evaluation primitive (planted desync, control, anomaly) and the technique-rediscovery benchmark protocol, including the spoiler rule (benchmark agents must read `SKILL.md` only).
+- The skill was validated across a multi-tier test campaign (a planted ground-truth lab fixture for the evaluation primitive, a technique-rediscovery benchmark against the source research's own question, a PortSwigger Academy lab progression, and real-protocol hunts). The test suite is not distributed with this repository — the references above are self-contained — but the validation approach is reproducible: plant flaws you control, verify the primitive flags them and stays silent on controls, and measure the loop's solve rate against binary ground truth.
 
 ## Source
 

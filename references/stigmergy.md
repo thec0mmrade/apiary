@@ -55,6 +55,14 @@ Traces bias behavior; that is their function — and their failure mode. The lab
 2. **Benchmark/evaluation media start clean.** A session whose purpose is to measure an agent's independent capability must not smell the trail (the spoiler rule). The commons is for *production research runs*, and the blueprint's objective-type step must state which medium the session is using.
 3. **Provenance is the antidote to contamination**: every deposit cites evidence, so a suspicious trace can be re-verified rather than trusted or ignored.
 
+## Scope rule for aversion marks (added 2026-12-05, from the A/B comparison)
+
+Aversion marks must state the **scope of their evidence**. The memcached `avoid.md` entry "every output channel escapes" was true for the channels the campaign tested and false for `stats cachedump` — and the warm arm, trusting the mark, skipped the one channel where a new finding lived, while the cold arm (no commons) found it. Rules:
+
+1. An aversion mark is only as strong as its tested scope: write "escapes in channels X, Y (tested)" — never "escapes everywhere".
+2. Consuming agents: untested channels adjacent to a closed family are **open territory**, not covered by the mark.
+3. A finding found *outside* a mark's stated scope is also a correction deposit: the mark gets narrowed in the same session that exploits the gap.
+
 ## Scope rules
 
 - The commons is per-target or per-protocol (`redis/`, `memcached/`, `http-desync/`, `generic/`). Generic holds methodology-level deposits that apply across targets (recurring verifier-artifact classes, harness patterns).

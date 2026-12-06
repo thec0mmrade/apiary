@@ -75,6 +75,10 @@ Long-running hunts work best as a session pipeline with fresh-context handoffs:
 
 The session boundary is the contamination firewall: ideation context never mixes with probing context, and every handoff is files-only (brief + journal + evidence), never raw reasoning.
 
+### Fan-out mode (parallel foragers)
+
+When a ranked brief has more viable leads than one session can work, the orchestrator splits it across N parallel forager sessions: disjoint surfaces, one container each, claims pre-deposited in `commons/<target>/claims.md`, deposits into per-forager files merged afterward with the evidence-first rule. At least one forager must be an **explorer** assigned to unmarked/adjacent-to-marked territory — the scope rule made structural. Full protocol: `references/stigmergy.md` (fan-out section) + `templates/forager-brief.md`.
+
 ### Stigmergic commons
 
 The `commons/` directory is the skill's cross-project pheromone field: `marks` (verified facts), `aversion marks` (closed paths + kill reasons), `gradients` (yield-weighted corpus sampling), and `landmarks` (dated open leads) per target/protocol. Sessions are stimulated by deposits, never by inter-agent messages; the phase-by-phase read/write protocol, reinforcement/decay semantics, and the media-separation rule (commons entries are typed falsifiable data, never narrative) are defined in `references/stigmergy.md`.

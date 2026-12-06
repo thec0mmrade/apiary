@@ -63,6 +63,21 @@ Aversion marks must state the **scope of their evidence**. The memcached `avoid.
 2. Consuming agents: untested channels adjacent to a closed family are **open territory**, not covered by the mark.
 3. A finding found *outside* a mark's stated scope is also a correction deposit: the mark gets narrowed in the same session that exploits the gap.
 
+## Fan-out protocol (parallel foragers)
+
+Stigmergy's native concurrency: many foragers, one field, no coordinator messaging. Fan-out converts a ranked brief into N parallel single-purpose sessions. Rules:
+
+1. **Work-splitting**: the orchestrator (or a Session-A brief) assigns each forager a **disjoint surface** — gradient-directed seams for exploiters, and (mandatory) at least one **explorer forager** assigned to unmarked/adjacent-to-marked territory. The scope rule (marks state their tested scope) made structural: exploration is a job, not a hope.
+2. **Claims**: every assigned lead is deposited as a claim in `commons/<target>/claims.md` *before* foragers launch — `lead / claimed-by / claimed-at / status (claimed|in-progress|resolved|refuted|parked) / budget`. Leases use the decay semantics: a claim with no deposit at expiry is stale and re-claimable.
+3. **Isolation**: one container per forager (identical image/version, distinct ports); foragers never share live state. Config hygiene applies per forager.
+4. **Deposits**: foragers do NOT edit commons files directly (concurrent writers clobber). Each writes a **per-forager deposit file** — `commons/_deposits/<forager-id>.md` — with typed sections (`## avoid`, `## known-behaviors`, `## yields`, `## open-leads`, `## claims-update`), each entry falsifiable + provenance-stamped.
+5. **Merge**: a merger (human, or a fresh reconciler session) folds deposits into the commons with the **evidence-first rule**: contradictory observations are re-verified or downgraded to `contested` — never last-writer-wins. Duplicate observations reinforce (yield +1).
+6. **Budget envelope**: the envelope caps the sum; each forager's harness enforces its own sub-cap. A forager that exhausts early deposits and stops (early-exit rules apply per forager).
+7. **Rediscovery guard**: every forager consumes `avoid.md` + `known-behaviors.md` as inherited rule-outs — fan-out multiplies foragers, not rediscovery.
+
+### Forager brief template
+See `templates/forager-brief.md`.
+
 ## Scope rules
 
 - The commons is per-target or per-protocol (`redis/`, `memcached/`, `http-desync/`, `generic/`). Generic holds methodology-level deposits that apply across targets (recurring verifier-artifact classes, harness patterns).

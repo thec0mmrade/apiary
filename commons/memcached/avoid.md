@@ -28,4 +28,25 @@
 - `watch` findings (B-1/C-1) are an **undocumented concurrency defect** — upstream-report track (draft exists), not "documented admin abuse"; keep the framing separate from `watch`-as-telemetry (B-2, documented feature).
 - Metadump/watch/crawler admin surface is "documented feature, unauth service" — trust-boundary framing only; novelty requires a *mechanism* discovery like the logger-thread handoff.
 - **Measurement-environment rule (Session E)**: all host-side connections to a published Docker port traverse docker-proxy (userland relay, confirmed PID 3559073 `-host-ip 127.0.0.1 -container-ip 172.17.0.3`); it absorbs server output (masking server-side pinning: response_obj_* flat + tx_queue 0 while `bytes_written` grows), adds ≈400ms/command RTT on loopback, and stalls mid-stream under sustained unread output (94/401 responses recovered in a 15s drain, stream stuck mid-value). Any output-path/resource claim must be measured on the direct path (container-internal 127.0.0.1:11211; instrument: `docker exec <c> bash -c 'exec 3<>/dev/tcp/127.0.0.1/11211 ...'`).
-- Response-pinning-at-scale lead (≳2000 unread commands) is **budget-infeasible under a 150-command cap** — schedule it for a session with a higher cap or count it as multi-connection work.
+- Response-pinning-at-scale lead (≳2000 unread commands) is **budget-infeasible under a 150-command cap** — schedule it for a session with a higher cap or count it as multi-connection work. **RESOLVED 2026-12-05 (next-run session, 2828-cap): mechanism is bytes-governed, not count-governed — see known-behaviors.md output-path section; the ≳2000 figure was a relay artifact.**
+
+## Fan-out closes (2026-12-05 — F-1 Meta audit, F-2 channel sweep, F-3 explorer)
+
+- **Meta malformed battery v2** (I3): CLOSED — duplicate flag tokens non-fatal (`seen[127]`, proto_parser.c:489-492, live-confirmed); digit/`[`/`_`-initial flags → `invalid flag`; `:`/`-`-initial → tokenizer NOK (non-fatal for mg); `T+5` rejected, `T-1` accepted; foreign-verb flags silently ignored. No crash across ~35 malformed probes. E-F1-004..009, 057-060.
+- **base64 key-decode corruption** (I3): CLOSED statically — writes ≤ olen ≤ out_len; no reachable overflow (base64.c:131-205).
+- **vlen=INT_MAX−2 swallow wedge** (I4): PARKED — best row = self-DoS (attacker supplies 2GB); same class as `ms-oversize-vlen-silent-wait` (completed: resolves to `SERVER_ERROR object too large for cache` after value delivery).
+- **watch-frame key injection** (I5): CLOSED statically — all logger key frames uriencode (logger.c:225/241/254/272/290, map covers all 256 bytes); live-confirmed `key=wa%0D%0AINJECTED%0D%0A%3Ak`.
+- **k-echo/O/ME/VALUE channels** (I2/I5): CLOSED requester-scoped — raw key bytes flow byte-exact but only to the requesting socket (F-1.6 channel map). Extends the T-08 family with requester-scoped channels.
+- **`stats sizes`** (I5-feeder): CLOSED by construction — int histogram, `sizes_status disabled` default (E-F2-038). **`stats conns`**: addr/state only (memcached.c:2143). **`stats reset`**: `RESET` only. **Proxy stats**: disabled in default config.
+- **`watch rawcmds`** (I1-feeder): UNREACHABLE in 1.6.46 — format exists (logger.c:503) but no emitter call site. Dormant lead, not a probe target.
+- **CAS-id forgery / ABA** (I5): CLOSED — binary `cas` field is a compare, never stored (missing key + nonzero cas → ENOENT). E-F3-038/040/041.
+- **Cross-protocol cas-id inconsistency** (I5): CLOSED — single global monotonic counter, identical across all three protocols, flush-immune. E-F3-029/030/080/104-106.
+- **Stale-cas acceptance windows** (I5): CLOSED — expiry precedes CAS compare; stats deltas reconcile exactly. E-F3-077/107.
+- **flush_all semantics divergence** (I5): CLOSED — cross-protocol immediate, delayed window matches documented rule (protocol.txt:1818-1820); huge-delay variant parked same as slabs-automove framing.
+- **Item-size ±1 edges** (I3/I4): CLOSED — all clean errors; max vlen bracket [1048512, 1048520); keylen 250 STORED / 251 rejected per protocol.
+- **Connection-lifecycle parser edges** (I3/I5): CLOSED (probed set) — split feeds, half-close, RST, resync, noreply: all provably desync-free. E-F3-123-136.
+- **TTL wraparound** (I4): CLOSED below-bar — real divergence (int32 wrap) but harmless/dead; doc-consistency note.
+
+## T-08 scope update (channel matrix supersedes the blanket mark)
+
+The original T-08 close ("every output channel escapes") is superseded by the **key-rendering channel matrix** in `known-behaviors.md`: metadump/watch escape; cachedump/mgdump/stats-detail do NOT. "Channel escapes" claims are channel-specific — see `references/stigmergy.md` scope rule.

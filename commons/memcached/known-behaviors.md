@@ -26,8 +26,46 @@ Target family: memcached/memcached. Facts verified against 1.6.46 (2026-12-05, `
 - `watch` streams other connections' exact key names/sizes/statuses/clsid and victim fd (`cfd=`) to any unauthenticated connection (default-enabled).
 - `lru_crawler metadump all` enumerates every item incl. keys/CAS/exptimes/sizes (default-enabled via `dump_enabled`).
 
+## Key-rendering channel matrix (2026-12-05 fan-out merge — F-1, F-2, human audit)
+
+The campaign's highest-yield structure: memcached renders keys into machine-consumed text grammars through many channels; escaping exists ONLY where uriencode/base64 layers were explicitly added. Any new key-rendering channel without an escape layer is injectable (cascade rule for future versions).
+
+| Channel | Escapes? | Notes |
+|---|---|---|
+| `stats cachedump` | **NO — verbatim** | Dual-parser forgery: legacy split (`ITEM fakekey 999 999999`) and modern regex (`ITEM ghostkey [5 b; 0 s]`) both forgeable; multi-line chains; **forged `END` truncation** (hides other principals' items from stop-at-END consumers); NUL truncation (`snprintf %s`). Skips meta-`b`-flag (`ITEM_KEY_BINARY`) keys entirely; binary-protocol keys NOT flagged → render verbatim. |
+| `lru_crawler mgdump` | **NO — verbatim** | Emits raw keys into a *meta-command grammar stream* (`mg <key>\r\n`); raw NUL flows through. Injection → replay executes stored commands (F-1: `flush_all` executed end-to-end) AND exfiltrates other principals' values (F-2 + human audit: victim `SECRET-PII-42` returned via replayed `mg secretkey v`). |
+| `lru_crawler metadump` | YES | `uriencode` (crawler.c:311) — `key=ab%0D%0Acd`; NUL → `%00`. |
+| `watch` logger | YES | All key frames uriencode (logger.c:225/241/254/272/290; map escapes all 256 bytes). |
+| `stats detail` PREFIX lines | **NO — raw prefix bytes** | `PREFIX <raw-key-prefix> get N hit N set N del N` with zero escaping (stats_prefix.c:96-158); full-grammar forgery with attacker counts. **Precondition**: `detail_enabled` (default no). Divergence: text-protocol traffic is never recorded (no call sites in proto_text.c). |
+| `stats sizes` / `stats conns` / `stats reset` / proxy stats | n/a | No attacker bytes by construction (int histogram / addr-state / `RESET` / disabled). |
+| k/O/ME/VALUE echo channels (mg/md/ms/me + text VALUE) | raw but requester-scoped | NUL/CR flow byte-exact into HD/EN/EX/NF/ME/VALUE lines — self-connection framing corruption only; no third-party consumer found. |
+
+- **Root asymmetry within the crawler**: metadump uriencodes (crawler.c:311), mgdump memcpy's raw keys (crawler.c:417-423/429-434) — sibling functions, opposite escaping. 
+- **`ITEM_KEY_BINARY` is a cachedump-visibility toggle**: set only by meta-protocol `b` (base64) keys (proto_parser.c:507/1039-1041/1402-1403/1747-1748); meta-b keys are invisible to cachedump but base64-escaped-visible in meta responses — potential incomplete-cache-view for cachedump-based inventory tooling.
+- Forged-grammar limitation (honest scope): the server suffix ` [N b; T s]` always renders after the key (snprintf, items.c:671) — no suffix-free invisible forgery; grammar-valid *visible* forgery stands.
+- Cold-LRU timing: cachedump/mgdump walk the cold LRU; fresh stores sit hot for minutes when the cold tail is aged (`cold_tail_age × 0.2`, memcached.c:252) — store-then-dump probes must age against the current cold tail, not a fixed sleep.
+
+## Meta protocol facts (2026-12-05 fan-out merge — F-1)
+
+- **Tokenizer fatality divergence**: same `CLIENT_ERROR bad command line format` is non-fatal for `mg` (flag tokens byte-class-validated at tokenizer, mstart=2, proto_parser.c:60) and **fatal** for `ms` (vlen token never byte-class-validated, mstart=3, proto_parser.c:72 → PROCESS_REQUEST_ERROR). Verb decides fatality.
+- **`me <b64> b` off-by-one**: 3-token form does not decode the key (`ntokens >= 4` guard, proto_text.c:631) → false miss on existing items; junk 4th token makes it work.
+- **base64 key collision**: `=` accepted anywhere, bytes after a padded block silently dropped — `aGVsbG8=` and `aGVsbG8=AQ==` decode to the same stored key (distinct tokens ↔ one key).
+- **meta-`b` key ↔ binary-protocol key equivalence**: `ms <b64> b` items retrievable via binary GET on decoded bytes (flags agree).
+- **k-flag raw echo map** (byte-exact): HD/EN/NF/EX/ME/VALUE all render raw CR/NUL keys — requester-scoped.
+- **ms value framing**: vlen+2 count-based read; terminator validated post-read; bare-LF → rejected store, framing preserved.
+- **Duplicate meta flag tokens** → `CLIENT_ERROR duplicate flag` (non-fatal; `seen[127]`, proto_parser.c:489-492).
+
+## CAS/expiry/lifecycle coverage (2026-12-05 fan-out merge — F-3, full negative coverage)
+
+- CAS: one global monotonic counter across all three protocols (text `gets`, binary header, metadump `cas=` — 13/13, 16/16 matches); NOT reset by flush_all; binary `cas` field is always a compare, never stored (no forgery/ABA primitive); expired-item stale-cas → NOT_FOUND; stats deltas reconcile exactly.
+- Expiry: text exptime is **int32 with silent wraparound** — 2^31 → dead on arrival, 2^32 → **immortal** (violates protocol.txt:243-248's retrieval guarantee for that input; mechanism source-confirmed via `mc_tokto32` → `EXPTIME_TO_POSITIVE_TIME` → `realtime()`, memcached.c:174-192); 30-day boundary exactly [2592000, 2592001); `touch` returns TOUCHED while killing the item (exptime 2592001 / -1); negative set exptime → STORED-then-dead; expired-item semantics uniform across protocols; `add` on expired key → STORED; metadump leaks `cas=` ids.
+- flush_all: cross-protocol, same-connection immediate; binary flush with huge delay is doc-consistent (protocol.txt:1818-1820); text `flush_all` does NOT clamp negatives (proto_text.c:1191) but wrapped negatives route to immediate flush.
+- Item-size boundaries: true max vlen bracket [1048512, 1048520); keylen 250 STORED / 251 rejected per protocol; all ±1 probes clean errors.
+- Connection lifecycle: 1-byte-at-a-time feeds, mid-line splits, delayed CRLF, chunked values — all reassembled; half-close → response+EOF; lone-LF accepted (text+meta); CLIENT_ERROR resync and noreply pipelines desync-free; no idle timeout at 3s.
+
 ## Fingerprint registry
 - `silent-wedge` (watch handoff), `log-frame-substitution`, `cross-client-eviction`, `persistent-setting-mutation`, `metadump-without-enabled-crawler` (resolved: auto-start), `logger-eat-and-write-same-fd` (characterized: single-writer FIFO, no interleave)
+- Fan-out additions (F-1/F-2): `mgdump-raw-key-replay` (I5), `cachedump-dual-parser-forgery` (I5), `stats-detail-prefix-forgery` (I5, precondition detail_enabled), `meta-tokenizer-fatality-divergence`, `me-bflag-offby-one`, `base64-key-collision`, `exptime-int32-wraparound`, `cachedump-cold-lru-only`
 - Added 2026-12-06: `close-after-vlen-parse-error` (ms/set vlen parse failures fatal-close; same string non-fatal elsewhere), `silent-close-no-response` (ms b flag vlen 0), `opaque-byte-flow-through` (O token echoes \r verbatim into response header).
 - Added 2026-12-05 (Session E): `relay-output-absorption` (docker-proxy absorbs server output; relay-path "0 pinned" claims describe the relay), `relay-splice-stall` (mid-stream delivery stall + ≈400ms/cmd RTT on loopback through relay), `output-block-txqueue-pinning` (direct: tx_queue 2.5MB + obj_count 18 while output exceeds kernel absorption; transient, freed on close), `quiet-hit-responds` (mg hit+q emits HD — quiet suppresses misses/stores only), `ms-oversize-vlen-silent-wait` (vlen > item limit: no error, waits for value bytes), `ms-b-flag-key-decode-error` (ms k 5 b → "error decoding key", diverges from vlen-0-b silent close).
 

@@ -19,3 +19,12 @@
 - Sample **quiet-mode/docs-consistency** ~1× — only with docs access (protocol.txt); the black-box map is complete (known-behaviors).
 - Sample global-settings persistence ~1× — only with a *mechanism* hypothesis distinct from C-2 (dedupe rule standing).
 - Sample response-object lifecycle ~0.5× — **budget note obsolete**: value amplification makes pinning batteries ~21 commands; measure on the DIRECT path only.
+
+## Fan-out gradient update (2026-12-05 — F-1/F-2/F-3 + human audit)
+- **Key-rendering channel sweep family: +3 bar-crossing channels** (cachedump dual-parser forgery, mgdump injection+exfil, stats-detail prefix forgery) — now the highest-yield seam in the memcached commons; reinforced ×3 (F-1, F-2, human audit). Directive: any new key-rendering channel without an escape layer is injectable; sweep new channels first.
+- **Crawler output escaping asymmetry family (NEW)**: metadump uriencode vs mgdump raw vs cachedump raw — produced a bar crossing on first sampling; reinforced (F-1 + F-2 convergent + audit).
+- **Meta protocol parsing family (proto_parser.c/mcmc.c)**: +7 verified facts, 1 bar crossing (mgdump adjacent); token/flag surface exhaustively mapped — **CLOSE family for 1.6.46 default builds**; reopen on version bumps.
+- **Error-path semantics family**: +1 source-attributed mechanism (mstart 60-vs-72 fatality divergence); the family question ("which error paths are fatal vs survivable") has its meta answer; value framing closed (F-1.7).
+- **CAS/expiry/boundary/lifecycle families**: full negative coverage, zero findings, scoped closes — **CLOSE for 1.6.46** (re-open on version bumps); boundary-lattice bisect and same-connection pipelined control families reinforced as decisive techniques.
+- **Parser-internals family (base64/tokenizer)**: +2 (collision, fatality divergence); medium yield.
+- Superseded directive: "binary response lifecycle 0.5×" replaced — binary set/get framing is now a *prerequisite* for the key-rendering family (injection storage path).

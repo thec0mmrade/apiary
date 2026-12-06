@@ -17,3 +17,19 @@
 ## Decayed
 
 - **2026-12-05 · Meta young-parser audit (I3/I5) (original broad form)** — superseded 2026-12-06 by the narrowed value-path audit above after the Session D battery mapped the error paths.
+
+## Fan-out seeds (2026-12-05 — F-1/F-2/F-3)
+
+- **2026-12-05 · mgdump binary-key escaping in proxy/extstore builds** (F-1): does `ITEM_KEY_BINARY` get set by binary-protocol stores under any build/config (proxy marks keys binary on receipt?), changing the mgdump blast radius. Static check: proto_bin.c SET path.
+- **2026-12-05 · `mg N`+`E` client-chosen CAS pollution** (F-1, parked): autovivify sets client-chosen CAS on miss-created items (proto_parser.c:1043) — cross-principal CAS-space pollution if two apps share an instance and assume server-generated monotonicity. Documented feature; needs a cross-app scenario table before probing.
+- **2026-12-05 · multiget 255-token silent truncation** (F-1): text `get`/`gets` caps at 255 tokens, keys beyond silently dropped, no error (static, mcmc.c MAX_TOKENS). Cheap 2-probe test; matters if proxy/client assumes all-keys-answered.
+- **2026-12-05 · dormant raw-command logger** (F-2): `LOGGER_ASCII_CMD` format `"<%d %s"` carries raw command text — if ever wired, it becomes unescaped attacker-text injection into the watch stream. No emitter in 1.6.46. Re-verify on every version bump; candidate upstream hardening note.
+- **2026-12-05 · mgdump consumer survey** (F-2): which real tools replay mgdump output (restore scripts, migration tooling)? Exfil proven at stream level; impact quantification needs the consumer inventory. Also: any consumer piping mgdump into a shell?
+- **2026-12-05 · stats detail text-path divergence** (F-2): detail stats never record text-protocol traffic (no call sites) — doc-consistency question; misleads dashboards fed by ASCII clients. Needs docs access.
+- **2026-12-05 · cross-principal cachedump visibility** (F-2, unowned): forged-END truncation hides other principals' items from stop-at-END consumers. Needs a real tooling test to become an operator-blindness finding.
+- **2026-12-05 · `ITEM_KEY_BINARY` as cachedump-visibility toggle** (F-2): meta-b keys systematically invisible to cachedump — check whether inventory tooling silently misses them.
+- **2026-12-05 · binary flush 2^31 empirical confirmation** (F-3): source says binary flush delay 2^31 sets an ~11-year future `oldest_live` (per measured rule, everything stored in that window dies on arrival). 2 probes: binary flush 2^31 + cross-conn get. Doc-consistent framing.
+- **2026-12-05 · truncated-binary-header behavior class** (F-3): <24-byte binary prefixes show asymmetric behavior (one → 5s silent wait, another → immediate "Unknown command" error). Needs proto_bin.c header-read-loop read + 3-probe battery. Anomaly-class seed.
+- **2026-12-05 · metadump `exp=`/`fetch=` semantics** (F-3): `exp=-1` on every dumped item; `fetch=no` on binary-get hits vs `fetch=yes` on text hits. 2-probe differential.
+- **2026-12-05 · NUL inside a text `get` request line** (F-3, budget-refused): adjacent to the T-08 rule-out (that mark covers stored keys; this is the request-line parse path). 1 probe.
+- **2026-12-05 · exact max-vlen integer** (F-3): bracket [1048512, 1048520) unresolved at single-integer granularity. 1-3 probes on a fresh instance.

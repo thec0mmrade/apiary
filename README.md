@@ -1,6 +1,6 @@
-# security-ideation — stigmergy fork
+# security-ideation
 
-> **This is the stigmergy fork** of [security-ideation](https://github.com/thec0mmrade/security-ideation): the same methodology plus a **cross-project pheromone commons** — `commons/` — where every research run deposits typed, falsifiable traces (verified facts, closed paths with kill reasons, yield gradients, dated leads) that future sessions inherit. See `references/stigmergy.md` for the trace protocol and `commons/` for the seeded fields (bootstrapped from the skill's validation campaign against Redis, memcached, and HTTP desync).
+> **Stigmergy commons merged in.** This skill now includes a **cross-project pheromone commons** — `commons/` — where every research run deposits typed, falsifiable traces (verified facts, closed paths with kill reasons, yield gradients, dated leads) that future sessions inherit, plus the fan-out protocol for parallel foragers. See `references/stigmergy.md` for the trace protocol and `commons/` for the live fields (bootstrapped from the skill's validation campaign against Redis, memcached, HTTP desync, and NATS, then enriched by three post-publication research rounds). The experimental history lives in the [stigmergy fork](https://github.com/thec0mmrade/security-ideation-stigmergy).
 
 A methodology skill for conducting **novel security research** — inventing new attack techniques, testing them at scale, weaponizing proven findings, and cascading discoveries into further research — built for AI-driven research loops (OpenCode/Claude-style agents) with a human researcher at the cascade.
 
@@ -56,6 +56,16 @@ The skill triggers on research-intent prompts ("find novel desync triggers", "hu
 - **Weaponization-forward on impact hunts**: scenario tables (who/from/gain/preconditions/kill-reasons) *before* probing; parked candidates are valid output.
 - **Code enables consistent quality iteration**: start AI-heavy, migrate repeated judgments into deterministic validation; fresh-context step isolation; evidence-only handoffs.
 - **Every finding is interrogated twice**: *how can I detect similar behavior elsewhere?* and *does the origin enable other attacks?* — the cascade is where the biggest discoveries come from.
+- **Stigmergy over messaging**: sessions coordinate only through typed, falsifiable deposits in the commons — marks (verified facts), aversion marks (closed paths + kill reasons, scoped to their evidence), gradients (yield-weighted corpus sampling), landmarks (dated leads). A session that doesn't deposit breaks the cycle for every future run.
+
+## Post-publication track record
+
+After the commons merged in, two research rounds against memcached 1.6.46 and one fresh-target round against **NATS 2.15.3** produced, with every finding human-audit-verified before acceptance:
+
+- **6 bar-crossing findings** across 6 memcached sessions and 1 NATS session — including `lru_crawler mgdump` stored-command injection **with cross-principal value exfiltration** (proven end-to-end), `stats detail` PREFIX forgery with **unauth self-service precondition collapse**, dual-parser `cachedump` forgery, and a wildcard-publish error-then-execute divergence on NATS (documented upstream; hazard angle unreported).
+- **~30 scoped closes** with kill reasons — inherited by every future session via `commons/<target>/avoid.md`, eliminating the rediscovery tax.
+- **5 upstream reports filed** — [memcached #1368](https://github.com/memcached/memcached/issues/1368), [#1369](https://github.com/memcached/memcached/issues/1369), [redis #16442](https://github.com/redis/redis/issues/16442), [#16443](https://github.com/redis/redis/issues/16443), [#16444](https://github.com/redis/redis/issues/16444).
+- The field corrected itself repeatedly: an over-broad aversion mark was narrowed by the session that found its gap, a stale pinning trace was superseded, and one severity claim was demoted after failed exact replication. The commons currently contains **zero unverified severity claims**.
 
 ## Ethics
 

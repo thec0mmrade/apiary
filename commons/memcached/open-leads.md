@@ -2,16 +2,17 @@
 
 ## Active
 
-- **2026-12-06 · 1.6.46 · What `lru_crawler tocrawl N` actually gates (I4)**
-  Measured anomaly: with `tocrawl=1`, an expired item was reaped within 6s but `crawler_reclaimed` did NOT increment and `lru_crawler_running` stayed 0 — the removal was maintainer-driven, not a crawler run. What code path does tocrawl activate in 1.6.46, and can it ever trigger crawler runs? Next action: disassemble the tocrawl setting consumer (`settings+0xcc`, set at process_lru_crawler_command 0x300de) and trace readers; then differential battery tocrawl=0/1 with `crawler_runs`-class counters.
-- **2026-12-06 · 1.6.46 · Opaque-token byte flow-through → proxied-deployment framing risk (trust-boundary, I2/I5-feeder)**
-  `O` flag token echoes verbatim into meta response headers incl. bare CR (`EN Oa\rv\r\n`). Self-conn only in the direct-client lab; matters only where a proxy/multiplexer mediates meta responses between principals. Out of scope for the loopback single-tenant lab. Next action: only if a proxied topology becomes testable.
-- **2026-12-05 · 1.6.46 · Response-bundle pinning at scale (I4)** — carried; **budget-infeasible under a 150-command cap** (needs ≳2000 unread commands/conn; Session D note 2026-12-06). Next action: session with higher cap or multi-connection design; measure `response_obj_bytes`.
-- **2026-12-05 · 1.6.46 · Meta protocol value-path audit (I3/I5)** — narrowed by Session D: token/flag error paths are bounded and mapped (see known-behaviors error-path semantics). Remaining unworked surface: meta value streaming (`ms`/`mg` value paths, `ma`/`md` state machine), quiet-mode (`q`) error-queueing semantics, and inter-protocol key/format divergence for *stored value bytes* (not keys). Next action: Session-A source fragment sweep of value paths only.
+- **2026-12-07 · 1.6.46 · Quiet-mode `q` doc-consistency check (I5-feeder, docs access required)**
+  Black-box map complete (Session E): `mg <hit> q` EMITS `HD`/`VA` (hits never suppressed), while `mg <miss> q`, `ms`-success, `md`-hit are suppressed; `md`/`ma` misses emit `NF`; all CLIENT_ERROR paths emit. Verify against protocol.txt: does the documented quiet semantics actually match "misses/stores suppressed, hits not"? If docs say quiet suppresses all success responses, this is a docs-vs-implementation divergence candidate. Next action: read protocol.txt (no internet in the loopback lab session; needs a docs-access session).
+- **2026-12-07 · 1.6.46 · Meta protocol value-path audit (I3/I5)** — narrowed by Session D: token/flag error paths are bounded and mapped. Remaining unworked surface after Session E: meta value streaming under partial writes (`ms` value-read hang with oversize vlen characterized as silent wait — what happens when the client then completes the value?), `me` command surface, binary-protocol value paths (hardened family excepted). Next action: Session-A source fragment sweep of value paths only; measure on the DIRECT path.
 
-## Resolved/closed (2026-12-06)
-- **Side-thread socket-ownership survey (I5)** — RESOLVED: `watch` is the only live handoff site; metadump/mgdump handoff branch is dead code (no CFG edge). See avoid.md + known-behaviors.
-- **`lru_crawler disable` cross-client consequence (I4/I5)** — REFUTED: maintainer reaps expired items independently of the crawler; no expirator death. See avoid.md.
+## Narrowed / awaiting static work
+
+- **2026-12-06 · 1.6.46 · What `lru_crawler tocrawl N` actually gates (I4)** — differential CLOSED 2026-12-07 (Session E): tocrawl=1 triggered no crawler run in 9–12s windows with 20-item expired tails (`crawler_starts` 6→6, `crawler_reclaimed` 0 both phases; `expired_unfetched` increments show maintainer-driven reaping in both states). What tocrawl gates in 1.6.46 remains black-box-unknown — remaining work is static disassembly of the tocrawl setting consumer (`settings+0xcc`, set at process_lru_crawler_command 0x300de), not probing. Config change reverted+verified (E-NR-082..084).
+
+## Resolved/closed (2026-12-07)
+- **2026-12-05 · Response-bundle pinning at scale (I4)** — RESOLVED (Session E): below-bar close with mechanism correction. Pinning is bytes-governed (≈80,000:1 response-byte amplification per command; observable with ~20 unread `mg` on a 1MB-value key), transient (peer window autotuning absorbs within seconds; freed on close), self-connection-scoped, no cross-client RTT effect, no crash. See avoid.md Session E entry. Evidence: E-NR-001..031.
+- **2026-12-05 · Opaque-token byte flow-through → proxied-deployment framing risk (I2/I5-feeder)** — carried unchanged; still requires a testable proxied topology (single-tenant loopback lab out of scope).
 
 ## Decayed
 

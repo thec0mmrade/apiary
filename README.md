@@ -37,7 +37,7 @@ After seeding, the commons was exercised in a controlled comparison and two full
 | `references/technique-harvest.md` | Cascade artifact: reflection-free input-transformation techniques harvested from benchmark outputs |
 | `references/stigmergy.md` | **Fork addition**: the trace protocol — marks, aversion marks, gradients, landmarks; deposition/consumption protocols; reinforcement, decay, and the media-separation anti-contamination rule |
 | `commons/` | **Fork addition**: the pheromone field itself — `redis/`, `memcached/`, `http-desync/`, `generic/`, each with `known-behaviors.md`, `avoid.md`, `yields.md`, `open-leads.md`, seeded from the validation campaign |
-| `templates/` | Hypothesis records (with attack-scenario tables), evidence logs, findings, research journal |
+| `templates/` | Hypothesis records (with attack-scenario tables), evidence logs, findings, research journal, **forager briefs + claims ledgers (fan-out)** |
 
 ## Install
 
@@ -45,6 +45,7 @@ Copy (or symlink) the folder into your agent's skill directory, e.g.:
 
 ```bash
 cp -r security-ideation ~/.config/opencode/skills/
+# Claude Code: symlink into ~/.claude/skills/ (same Agent Skills format — verified compatible)
 ```
 
 The skill triggers on research-intent prompts ("find novel desync triggers", "hunt for exploitable bugs in X", "run a research cascade") and adapts to any stateful protocol or source-available target.

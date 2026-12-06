@@ -90,3 +90,7 @@ You're not thinking big enough.
 ```
 
 Expect small-but-valuable connections; the broad jumps are where the human researcher adds the most value. Present the finding, the hypotheses, and the two interrogation questions to the user rather than only auto-generating.
+
+## Deposition (close of cascade)
+
+Cascade outputs are the commons' primary food: new probes → evaluation queue; closed candidates → `commons/<target>/avoid.md` (typed, scoped, with kill reasons); verified facts → `known-behaviors.md`; fragment-family results → `yields.md`; unworked seeds → `open-leads.md` (dated). Deposition is mandatory — a cascade that doesn't deposit breaks the pheromone cycle for every future run. Full protocol: `references/stigmergy.md`.

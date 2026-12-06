@@ -58,3 +58,6 @@ The original T-08 close ("every output channel escapes") is superseded by the **
 - **CAS pollution via `mg N`+`E`** (I5): mechanism confirmed live (Session E), park held — direct overwrite dominates the indirect pollution scenario on single-tenant targets.
 - **Verbosity log flood** (I4): 1:1 amplification — pre-probe kill.
 - **`stats conns` peer-endpoint leak**: I2-lite scoped fact (deployment-conditional), not a bar.
+
+## Resolution deposit (2026-12-05 — contested re-measurement)
+- **F-S-002 cgroup-OOM claim: REPLICATION FAILED.** Exact script (`pin.pl`), exact environment (100MiB + 100MiB-swap limit), escalation n=20→120 conns (beyond the claimed 110): no OOM, container MEM flat ~4.5–5.5MiB. The relay absorbs pinned responses host-side, masking container-side exhaustion. Finding demoted to robustness observation (transient per-connection pinning — mechanism proven, kill unproven). Do not re-chase without a new mechanism hypothesis.

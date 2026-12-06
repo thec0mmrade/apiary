@@ -85,6 +85,8 @@ For a novel-research project, prefer weaponization routes that are themselves un
 
 ## Upstream disclosure (target = a product you own, not a bounty target)
 
+- **Read the project's contribution/AI policy BEFORE filing.** Incident: two memcached reports (long, AI-authored, filed by a non-user) were closed won't-fix unread, citing the project's Generative AI Policy — which required concise, human-led reports from actual users. Rule: check for contribution norms/AI policies/issue guidelines first; on such projects the finding and a 1–2 sentence human-written summary are the only currency — long structured reports get closed unread, and the human must own any follow-up dialogue ("do not proxy between us and an AI").
+
 - **Channel by bar**: memory-safety, cross-tenant, or auth-bypass findings → the project's security address/channel. Robustness, conformance, docs-vs-implementation divergence, or trust-boundary questions about documented features → the public issue tracker. When in doubt, ask the project first.
 - **Draft structure** (developed through four filing-ready drafts produced during this skill's validation campaign — Redis ×3, memcached ×1; kept in the author's research record, not published pre-contact):
   - Exact-version environment block

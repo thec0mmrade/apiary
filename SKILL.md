@@ -44,6 +44,7 @@ When starting any research project, define these four things **in this order**:
 3. **Log the full discovery chain**: every finding records its inspiration fragment, hypothesis, evidence, and cascade lineage in the journal. The chain is what makes the cascade work — and what makes reports credible.
 4. **Use the templates** in `templates/` for hypothesis records, evidence logs, findings, and the research journal. Create the working files at research start, not mid-flight.
 5. **Target config hygiene**: any configuration change to a target (users, settings, limits, flags) must be logged in the journal and reverted before wrap-up; prefer runtime-only changes. Leave no persistent test artifacts behind.
+6. **Public, irreversible actions under the user's identity require an explicit in-the-moment confirmation** — before posting, filing, publishing, or submitting anything externally, state exactly what will be posted, where, and under whose name, and wait for a yes. A prior instruction that plausibly covers the action is not consent for an irreversible public act; instruction ambiguity is not consent for irreversibility.
 
 ## How to run the loop
 

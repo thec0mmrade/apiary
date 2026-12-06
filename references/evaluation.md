@@ -81,6 +81,7 @@ The primitive is protocol-agnostic; only the witness changes:
 - **Evidence is written immediately (or atomically), never at end-of-run.** A log-at-end harness crashed mid-session and lost ~33 evidence IDs of transcripts; every conclusion from those runs had to be degraded-labeled in the record. The next session's immediate-logging harness made the same failure a non-event.
 - **Interleave control runs — don't just run one.** A probe artifact (the harness's own state-changing command executing mid-battery) produced seven apparent positives that had to be formally retracted. An interleaved control would have caught it in-flight instead of after.
 - **Config hygiene**: any target configuration change (test users, settings) is logged and reverted before wrap-up; runtime-only changes preferred.
+- **Commons deposition at session close** (see `references/stigmergy.md`): closed candidates → `commons/<target>/avoid.md` (typed, falsifiable, kill reason + evidence pointer); verified environment facts → `known-behaviors.md` (version-pinned); proven fragment families → `yields.md` (reinforcement). A session that closes without depositing has broken the pheromone cycle for every future run.
 
 ## Harness engineering
 

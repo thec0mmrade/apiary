@@ -1,0 +1,62 @@
+# Stigmergy — the trace protocol
+
+Indirect coordination through deposits in a shared environment: no agent ever communicates with another; agents act, deposit traces, and later agents are stimulated by what they find. This reference defines the security-ideation skill's stigmergic medium: **the commons**, a cross-project pheromone field that every research run reads and writes.
+
+## Why
+
+Research runs repeatedly pay the same rediscovery tax: Session A re-derives known classes, Session B re-establishes documented behaviors, closed candidates get re-opened, and anomalies get re-found. The source research's own biggest stated regret — anomaly patterns hardcoded instead of "importable data" — is a missing stigmergic medium. The commons turns every run's output into the next run's environment.
+
+## The trace taxonomy
+
+Four trace types, four files per target in `commons/<target>/`:
+
+| Type | File | Pheromone analog | Content |
+|---|---|---|---|
+| **Marks** | `known-behaviors.md` | food-source locations | Verified facts about the target: behaviors confirmed by evidence, environment facts, fingerprint registry entries. Positive knowledge. |
+| **Signposts / aversion marks** | `avoid.md` | repellent deposits | Closed paths with kill reasons: refuted hypotheses, below-bar closes, precondition-impossible leads. Negative knowledge — as valuable as positive. |
+| **Gradients** | `yields.md` | trail strength | Fragment-family → finding counts. Which corpus regions *produced* results, so ideation samples proportionally — a concentration gradient toward productive seams. |
+| **Landmarks** | `open-leads.md` | distant beacons | Dated, unworked seeds: dormant leads, cascade-queue items, anomalies not yet characterized. |
+
+## Deposition protocol (how to write)
+
+Every deposit must be:
+
+- **Typed** — into the correct file; a fact is not a lead, a kill reason is not a behavior.
+- **Falsifiable data, not narrative** — "T-03 RESTORE bitmap deserializer: validation chain rejected 17/17 malformed variants (E-B-005..010)" is a pheromone. "Lab 1 failed because of X, so prefer Y" is a spoiler. The commons must be readable by a fresh agent as *environment*, not as *someone's opinion*.
+- **Provenance-stamped** — evidence IDs, source file:line, or run identifiers, so any trace can be re-verified.
+- **Dated** — every entry carries the date it was deposited and the target version it was observed against.
+
+### Reinforcement
+
+When a trace *leads to a result*, strengthen it: increment its yield count, re-confirm its fact against the current target version, extend the provenance chain. Findings that derive from a fragment family increase that family's gradient (the cascade's "findings-as-inspiration," made mechanical).
+
+### Decay
+
+- **Open leads carry dates.** A lead unworked across two target-version increments, or six months, is marked stale (moved to a decayed section) rather than kept fresh forever.
+- **Known behaviors are version-pinned.** A fact verified against Redis 8.12 is a strong trail for 8.x; it weakens (re-verify on reuse) for 9.x. Unworked leads also decay per run: an item bypassed twice for the same kill reason moves to avoid.
+
+### Aversion
+
+Closed-with-kill-reason candidates deposit into `avoid.md` and are consumed as rule-outs by the next ideation session. Aversion marks are the highest-value deposits in the commons — they are the only thing that converts other agents' *failures* into your *head start*.
+
+## Consumption protocol (who reads what, when)
+
+| Phase | Reads | Writes |
+|---|---|---|
+| Session A (ideation) | `avoid.md` (as inherited rule-outs — no re-derivation tax), `yields.md` (corpus sampling weights), `known-behaviors.md` (what's already established) | `yields.md` (deposit new fragment families), nothing else |
+| Session B (evaluation) | `known-behaviors.md` (pre-warmed environment model), `open-leads.md` (priority seeds) | `known-behaviors.md` (new verified facts), `avoid.md` (closes), `yields.md` (reinforcement) |
+| Cascade | everything, as interrogation material | `open-leads.md` (new seeds, dated) |
+
+## Media separation (the anti-contamination rule)
+
+Traces bias behavior; that is their function — and their failure mode. The lab-2 contamination incident in the validation campaign (a narrative trace leaking prior lessons into a later run's fresh evaluation) is the canonical example. Therefore:
+
+1. **Commons entries are data, never stories.** No narrative post-mortems, no "lesson learned" prose — those belong in run journals and reference files. The commons states *what is known, what is closed, what is open* — not *how it felt*.
+2. **Benchmark/evaluation media start clean.** A session whose purpose is to measure an agent's independent capability must not smell the trail (the spoiler rule). The commons is for *production research runs*, and the blueprint's objective-type step must state which medium the session is using.
+3. **Provenance is the antidote to contamination**: every deposit cites evidence, so a suspicious trace can be re-verified rather than trusted or ignored.
+
+## Scope rules
+
+- The commons is per-target or per-protocol (`redis/`, `memcached/`, `http-desync/`, `generic/`). Generic holds methodology-level deposits that apply across targets (recurring verifier-artifact classes, harness patterns).
+- The commons lives with the skill (published), not with test runs (unpublished) — it contains *distilled* traces only. Raw evidence stays in run directories; the commons holds their conclusions with provenance pointers.
+- Depositing is part of the loop, not a cleanup step: cascade without deposition is a broken pheromone cycle — the next forager finds nothing.

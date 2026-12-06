@@ -29,8 +29,8 @@ When starting any research project, define these four things **in this order**:
 
 1. **Objective** — one concrete research goal. e.g. "discover novel race condition patterns", "find new HTTP desync triggers". Not "hack X".
 2. **Evaluation strategy** — *design and implement this first*, before ideation. A weak evaluation primitive derails the entire project; every finding will drown in false positives or be invisible.
-3. **Inspiration sources** — the corpus you'll fragment for micro-inspiration (RFCs, docs, mailing lists, bug trackers, StackOverflow — and, when available, the **target's own source code**; see `references/ideation.md`).
-4. **Cascade routes** — how findings, anomalies, and their origins feed back into Ideation.
+3. **Inspiration sources** — the corpus you'll fragment for micro-inspiration (RFCs, docs, mailing lists, bug trackers, StackOverflow — and, when available, the **target's own source code**; see `references/ideation.md`). **Consume the stigmergic commons first**: `commons/<target>/avoid.md` is your inherited rule-out list (closed paths need no re-derivation) and `yields.md` weights corpus sampling toward productive seams — see `references/stigmergy.md`.
+4. **Cascade routes** — how findings, anomalies, and their origins feed back into Ideation. **Deposition is mandatory**: a cascade that doesn't write to the commons is a broken pheromone cycle — findings reinforce `yields.md`, closes deposit `avoid.md`, verified facts go to `known-behaviors.md`, unworked seeds to `open-leads.md` (dated).
 
 **Choose the objective type explicitly — it sets the bar everything is measured against:**
 
@@ -74,6 +74,10 @@ Long-running hunts work best as a session pipeline with fresh-context handoffs:
 - **Session C — cascade/remainder.** Whatever budget or discoveries leave untested; new seeds feed the next Session A.
 
 The session boundary is the contamination firewall: ideation context never mixes with probing context, and every handoff is files-only (brief + journal + evidence), never raw reasoning.
+
+### Stigmergic commons
+
+The `commons/` directory is the skill's cross-project pheromone field: `marks` (verified facts), `aversion marks` (closed paths + kill reasons), `gradients` (yield-weighted corpus sampling), and `landmarks` (dated open leads) per target/protocol. Sessions are stimulated by deposits, never by inter-agent messages; the phase-by-phase read/write protocol, reinforcement/decay semantics, and the media-separation rule (commons entries are typed falsifiable data, never narrative) are defined in `references/stigmergy.md`.
 
 ### Human-in-the-loop leverage point
 Autonomous cascades are viable but limited. The single highest-leverage place for the human researcher is **the Cascade** — analyzing findings, forming theories, and pushing beyond the attack class ("you're not thinking big enough"). When cascading, surface findings to the user with the two interrogation questions (see `references/cascade.md`) rather than only generating autonomously.

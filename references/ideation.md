@@ -84,3 +84,12 @@ When the target is software you can read, **its own source is the richest inspir
 4. **Cross-check novelty** against your knowledge of public reports for that codebase, and mark claimed-novel candidates accordingly ("unverified against upstream" where uncertain).
 
 An ideation session may use read-only fetches of the target's public source/docs as its corpus while producing zero probe traffic — that separation is the point of the pipeline boundary.
+
+## Inherited rule-outs and gradient sampling
+
+On impact hunts against a target with a commons directory, **do not re-derive known territory**:
+
+1. Read `commons/<target>/avoid.md` as your rule-out list — every closed path with a kill reason is inherited; re-opening a closed candidate requires NEW information (target version change, new observable, different premise). State this inheritance explicitly in the journal.
+2. Read `commons/<target>/yields.md` and sample corpus regions proportionally to recorded yields (the file's gradient directive gives current multipliers). This is the reinforcement half of the pheromone cycle: productive seams get sampled more.
+3. Read `commons/<target>/known-behaviors.md` to pre-warm the environment model — facts verified by prior runs don't need re-establishing (but version-pin them: re-verify on major-version changes).
+4. After the session: deposit new closed candidates into `avoid.md`, verified facts into `known-behaviors.md`, and updated counts into `yields.md`. Deposition is part of ideation on the *write* side too — new fragment families get their first yield entry.

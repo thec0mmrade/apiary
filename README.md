@@ -1,4 +1,6 @@
-# security-ideation
+# security-ideation — stigmergy fork
+
+> **This is the stigmergy fork** of [security-ideation](https://github.com/thec0mmrade/security-ideation): the same methodology plus a **cross-project pheromone commons** — `commons/` — where every research run deposits typed, falsifiable traces (verified facts, closed paths with kill reasons, yield gradients, dated leads) that future sessions inherit. See `references/stigmergy.md` for the trace protocol and `commons/` for the seeded fields (bootstrapped from the skill's validation campaign against Redis, memcached, and HTTP desync).
 
 A methodology skill for conducting **novel security research** — inventing new attack techniques, testing them at scale, weaponizing proven findings, and cascading discoveries into further research — built for AI-driven research loops (OpenCode/Claude-style agents) with a human researcher at the cascade.
 
@@ -24,6 +26,8 @@ Distilled from James Kettle's HTTP Terminator research ([*Can AI do novel securi
 | `references/cascade.md` | The two interrogation questions, discovery-tree method, worked cascades |
 | `references/desync-pack.md` | Worked domain pack: HTTP request smuggling |
 | `references/technique-harvest.md` | Cascade artifact: reflection-free input-transformation techniques harvested from benchmark outputs |
+| `references/stigmergy.md` | **Fork addition**: the trace protocol — marks, aversion marks, gradients, landmarks; deposition/consumption protocols; reinforcement, decay, and the media-separation anti-contamination rule |
+| `commons/` | **Fork addition**: the pheromone field itself — `redis/`, `memcached/`, `http-desync/`, `generic/`, each with `known-behaviors.md`, `avoid.md`, `yields.md`, `open-leads.md`, seeded from the validation campaign |
 | `templates/` | Hypothesis records (with attack-scenario tables), evidence logs, findings, research journal |
 
 ## Install

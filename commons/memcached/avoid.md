@@ -50,3 +50,11 @@
 ## T-08 scope update (channel matrix supersedes the blanket mark)
 
 The original T-08 close ("every output channel escapes") is superseded by the **key-rendering channel matrix** in `known-behaviors.md`: metadump/watch escape; cachedump/mgdump/stats-detail do NOT. "Channel escapes" claims are channel-specific — see `references/stigmergy.md` scope rule.
+
+## Serial-control closes (2026-12-05 — F-S session)
+- **I1 auth surface**: SASL/ASCII auth surface closed below-bar (no auth primitive; `auth_enabled_* no`).
+- **Meta vlen 2^31-family + binary bodylen 2^31** (I3): guards hold, reject brackets pinned, all clean.
+- **Post-oversize desync** (I5): clean realignment after oversize rejection.
+- **CAS pollution via `mg N`+`E`** (I5): mechanism confirmed live (Session E), park held — direct overwrite dominates the indirect pollution scenario on single-tenant targets.
+- **Verbosity log flood** (I4): 1:1 amplification — pre-probe kill.
+- **`stats conns` peer-endpoint leak**: I2-lite scoped fact (deployment-conditional), not a bar.

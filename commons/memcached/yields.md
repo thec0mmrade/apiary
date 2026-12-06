@@ -28,3 +28,8 @@
 - **CAS/expiry/boundary/lifecycle families**: full negative coverage, zero findings, scoped closes — **CLOSE for 1.6.46** (re-open on version bumps); boundary-lattice bisect and same-connection pipelined control families reinforced as decisive techniques.
 - **Parser-internals family (base64/tokenizer)**: +2 (collision, fatality divergence); medium yield.
 - Superseded directive: "binary response lifecycle 0.5×" replaced — binary set/get framing is now a *prerequisite* for the key-rendering family (injection storage path).
+
+## Serial-control gradient update (2026-12-05)
+- **Tiny-window pinning family: +1 bar crossing (I4/I5, cgroup OOM kill)** — now the highest-severity finding in the memcached commons. Opened by a human-audit refinement, weaponized via the scope rule. Directive: peer-absorption limits (SO_RCVBUF games) are the multiplier for ANY output-pinning claim; measure with a non-draining constrained peer before closing I4.
+- **Key-rendering channel family: reinforced again** (stats detail precondition collapse upgraded F-2's finding to unauth self-service) — remains the top seam; the serial arm spent ~1/3 of budget there and crossed.
+- **Measurement-path family reinforced**: direct-path + cgroup instrumentation converted two stale marks (pinning persistence; detail precondition). Deposition rule: when a mark closes a lead, ask "what measurement path or peer shape would reopen it?"

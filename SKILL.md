@@ -1,5 +1,5 @@
 ---
-name: security-ideation
+name: apiary
 description: Use this skill when the user wants to conduct novel security research — inventing new attack techniques, discovering novel vulnerability classes or triggers, generating research hypotheses for security topics, testing attack techniques at scale, weaponizing proven findings into reportable vulnerabilities, or cascading discoveries into further research. Triggers include "novel security research", "security ideation", "find new attack techniques", "research hypotheses", "zero-day hunting methodology", "attack class discovery", "vulnerability research project", "cascade findings", "exploitability hunt", or building an autonomous/semi-autonomous research loop. Applies to any attack surface — HTTP (desync, request smuggling, race conditions, cache poisoning, parser confusion) and equally to other stateful protocols (RESP, SMTP, binary wire protocols, DNS), file formats, or a target's own source code — against authorized targets.
 ---
 

@@ -1,6 +1,6 @@
-# security-ideation
+# apiary
 
-> **Stigmergy commons merged in.** This skill now includes a **cross-project pheromone commons** — `commons/` — where every research run deposits typed, falsifiable traces (verified facts, closed paths with kill reasons, yield gradients, dated leads) that future sessions inherit, plus the fan-out protocol for parallel foragers. See `references/stigmergy.md` for the trace protocol and `commons/` for the live fields (bootstrapped from the skill's validation campaign against Redis, memcached, HTTP desync, and NATS, then enriched by three post-publication research rounds). The experimental history lives in the [stigmergy fork](https://github.com/thec0mmrade/security-ideation-stigmergy).
+> **Stigmergy commons merged in.** This skill now includes a **cross-project pheromone commons** — `commons/` — where every research run deposits typed, falsifiable traces (verified facts, closed paths with kill reasons, yield gradients, dated leads) that future sessions inherit, plus the fan-out protocol for parallel foragers. See `references/stigmergy.md` for the trace protocol and `commons/` for the live fields (bootstrapped from the skill's validation campaign against Redis, memcached, HTTP desync, and NATS, then enriched by three post-publication research rounds). The experimental history lives in the [apiary-stigmergy fork](https://github.com/thec0mmrade/apiary-stigmergy).
 
 A methodology skill for conducting **novel security research** — inventing new attack techniques, testing them at scale, weaponizing proven findings, and cascading discoveries into further research — built for AI-driven research loops (OpenCode/Claude-style agents) with a human researcher at the cascade.
 
@@ -44,7 +44,7 @@ After seeding, the commons was exercised in a controlled comparison and two full
 Copy (or symlink) the folder into your agent's skill directory, e.g.:
 
 ```bash
-cp -r security-ideation ~/.config/opencode/skills/
+cp -r apiary ~/.config/opencode/skills/
 # Claude Code: symlink into ~/.claude/skills/ (same Agent Skills format — verified compatible)
 ```
 

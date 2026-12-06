@@ -1,0 +1,20 @@
+# NATS — known behaviors (verified facts)
+
+Target baseline: NATS Server v2.15.3 (git 2a9066e, go1.27.4), unauthenticated open mode, single implicit account `$G`, `headers: true`, `max_payload: 1048576`, cluster name configured (`my_cluster`, `xkey` present in INFO), JetStream NOT reachable from `$G`. All facts observed 2026-12-05 against 127.0.0.1:4222 (docker-proxy-relayed lab instance); re-verify version-pinned facts on other versions.
+
+- **KB-1 · Wildcard-token publish executes despite pedantic error** [E-26, E-39, E-65, E-116, E-119..125]: `PUB`/`HPUB` with `*`/`>` in any subject token — pedantic=true: server emits `-ERR 'Invalid Publish Subject'` **then** `+OK` (verbose) and **publishes anyway** (message delivered to pattern subscribers). Non-pedantic: silent success (verbose=false: no reply; verbose=true: `+OK`), message delivered. Deterministic ×4 with interleaved controls. Same-connection liveness verified by PING witnesses.
+- **KB-2 · Message subjects with wildcard tokens are deliverable, matched token-wise** [E-70..73]: literal `w.*` message delivered to `w.>` and `w.*`-pattern subscribers; NOT delivered to exact-token subscribers (`w.specific` empty). `w.*.specific` message delivered to `w.*.specific` pattern (`*`↔`*`). No match-any aliasing of the message's `*` token onto other tokens.
+- **KB-3 · Pre-CONNECT protocol acceptance** [E-9..11, E-12, E-21]: PUB and PING are accepted and executed before any CONNECT. Replies to pre-CONNECT PUB: `+OK` without verbose negotiation (see KB-5).
+- **KB-4 · Server re-sends INFO after CONNECT** (`connect_info: true` in INFO) — reply to first post-CONNECT op is `PONG\r\nINFO {...}`; INFO varies between connections only in `client_id` (monotonic counter) [E-3..7].
+- **KB-5 · `+OK` without verbose** [E-12, E-21, E-56, E-63...]: server emits `+OK` on connections that never enabled verbose (including pre-CONNECT). Diverges from documented verbose-only `+OK` semantics.
+- **KB-6 · System-account isolation works from `$G`** [E-72..74]: `SUB $SYS.>` accepted (+OK) but zero events delivered across triggered connect/disconnect activity of other clients.
+- **KB-7 · JetStream unreachable from `$G`** [E-75..77]: `$JS.API.INFO` request PUB accepted, no reply (no responders), `$JS.EVENT.>` silent. `api_lvl: 5` in INFO despite JS-unreachable account.
+- **KB-8 · Control-line limit rejects oversized subject/queue with `-ERR 'maximum control line exceeded'` + close** [E-30, E-35].
+- **KB-9 · Parseable oversize payload → `-ERR 'Maximum Payload Violation'` + close; unparseable size → silent close** [E-20 vs E-14..19].
+- **KB-10 · `MSG`/`HMSG` sent by a client → `-ERR 'Unknown Protocol Operation'` + close** [E-93, E-95].
+- **KB-11 · Invalid UTF-8 in CONNECT JSON accepted** (Go decoder replaces, connection functional) [E-54]. Double-CONNECT allowed (re-CONNECT, no error) [E-59].
+
+## Related-work resolution (2026-12-05, post-run — human verifier)
+- **F-1 (wildcard-publish error-then-execute) is a DOCUMENTED behavior, not a novel finding.** The naq crate's protocol test file (`wildcards.txt`) replays exactly this: `PUB foo.*` → `-ERR 'Invalid Publish Subject'` **and** delivery to `foo.*`/`foo.>` subscribers. Source: `processPub`/`processHeaderPub` call `c.sendErr("Invalid Publish Subject")` when `opts.Pedantic` **without returning** (client.go) — the publish proceeds. ADR-40 notes the client is not disconnected. nats-server issue #7104 (2025, closed not_planned) confirms wildcards-in-publish is intentionally refused as a subject while delivery semantics remain.
+- **What remains unreported** (see open-leads.md): the hazard framing — a pedantic client honoring `-ERR` treats the publish as failed and retries → duplicate deliveries of "failed" operations; and lead O-1 (permission-vs-execution coupling: whether a permission-denied publish can announce failure while delivering — untestable on open mode, needs an ACL-configured server).
+- **Deposit-path lesson (for the fan-out protocol)**: this forager deposited to the working-directory root instead of the fork repo — merger must verify deposit locations before folding (moved 2026-12-05).

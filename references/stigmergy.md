@@ -24,7 +24,9 @@ Every deposit must be:
 - **Typed** — into the correct file; a fact is not a lead, a kill reason is not a behavior.
 - **Falsifiable data, not narrative** — "T-03 RESTORE bitmap deserializer: validation chain rejected 17/17 malformed variants (E-B-005..010)" is a pheromone. "Lab 1 failed because of X, so prefer Y" is a spoiler. The commons must be readable by a fresh agent as *environment*, not as *someone's opinion*.
 - **Provenance-stamped** — evidence IDs, source file:line, or run identifiers, so any trace can be re-verified.
-- **Dated** — every entry carries the date it was deposited and the target version it was observed against.
+- **Dated from the harness** — provenance dates come from the run harness/journal clock, never agent recall. Two campaign deposits carried agent-recalled dates wrong by 1–2 days; a wrong date corrupts the decay semantics that leads depend on.
+- **Supersede by editing** — when a new fact supersedes an old trace, edit the old entry to link forward (`superseded → see …`) instead of appending a contradiction. Co-existing contradictory entries are a field-integrity defect (observed: a stale "pinning needs ≳2000 unread commands" line surviving alongside the bytes-governed section that refuted it).
+- **Deposited in the right tree** — deposit files are created inside the skill repository, at absolute paths; mergers verify locations before folding.
 
 ### Reinforcement
 
@@ -70,8 +72,8 @@ Stigmergy's native concurrency: many foragers, one field, no coordinator messagi
 1. **Work-splitting**: the orchestrator (or a Session-A brief) assigns each forager a **disjoint surface** — gradient-directed seams for exploiters, and (mandatory) at least one **explorer forager** assigned to unmarked/adjacent-to-marked territory. The scope rule (marks state their tested scope) made structural: exploration is a job, not a hope.
 2. **Claims**: every assigned lead is deposited as a claim in `commons/<target>/claims.md` *before* foragers launch — `lead / claimed-by / claimed-at / status (claimed|in-progress|resolved|refuted|parked) / budget`. Leases use the decay semantics: a claim with no deposit at expiry is stale and re-claimable.
 3. **Isolation**: one container per forager (identical image/version, distinct ports); foragers never share live state. Config hygiene applies per forager.
-4. **Deposits**: foragers do NOT edit commons files directly (concurrent writers clobber). Each writes a **per-forager deposit file** — `commons/_deposits/<forager-id>.md` — with typed sections (`## avoid`, `## known-behaviors`, `## yields`, `## open-leads`, `## claims-update`), each entry falsifiable + provenance-stamped.
-5. **Merge**: a merger (human, or a fresh reconciler session) folds deposits into the commons with the **evidence-first rule**: contradictory observations are re-verified or downgraded to `contested` — never last-writer-wins. Duplicate observations reinforce (yield +1).
+4. **Deposits**: foragers do NOT edit commons files directly (concurrent writers clobber). Each writes a **per-forager deposit file** — `commons/_deposits/<forager-id>.md` — with typed sections (`## avoid`, `## known-behaviors`, `## yields`, `## open-leads`, `## claims-update`), each entry falsifiable + provenance-stamped. **Deposit paths must be ABSOLUTE** and the file must be created inside the skill repository — briefs that hand foragers relative paths have produced deposits to the wrong tree (working-directory root, observed in the NATS cross-transfer session).
+5. **Merge**: a merger (human, or a fresh reconciler session) folds deposits into the commons with the **evidence-first rule**: contradictory observations are re-verified or downgraded to `contested` — never last-writer-wins. Duplicate observations reinforce (yield +1). **The merger verifies deposit locations before folding** (deposits found outside the repo are relocated and the path defect recorded).
 6. **Budget envelope**: the envelope caps the sum; each forager's harness enforces its own sub-cap. A forager that exhausts early deposits and stops (early-exit rules apply per forager).
 7. **Rediscovery guard**: every forager consumes `avoid.md` + `known-behaviors.md` as inherited rule-outs — fan-out multiplies foragers, not rediscovery.
 

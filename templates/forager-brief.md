@@ -4,7 +4,7 @@ One forager = one session = one disjoint surface. Fill per forager and launch wi
 
 ```markdown
 ## Forager ID
-F-<n> (matches its deposit file commons/_deposits/F-<n>.md and claim in commons/<target>/claims.md)
+F-<n> (matches its deposit file <repo>/commons/_deposits/F-<n>.md — absolute path — and claim in commons/<target>/claims.md)
 
 ## Target
 <host:port> — dedicated container, image + version (must match the commons' version pins), unauthenticated/loopback
@@ -22,7 +22,8 @@ F-<n> (matches its deposit file commons/_deposits/F-<n>.md and claim in commons/
 ≤<N> protocol exchanges, harness-enforced (refuse the (N+1)-th). Pacing per skill rules.
 
 ## Deposits (write, do not commit to commons files)
-commons/_deposits/<forager-id>.md with typed sections:
+
+Deposit file at the **ABSOLUTE path** inside the skill repository: `<repo>/commons/_deposits/<forager-id>.md` (the merger verifies deposit locations — a file created outside the repo will be treated as misplaced). Typed sections:
 - ## avoid — closes with kill reasons + evidence pointers
 - ## known-behaviors — verified facts, version-pinned
 - ## yields — reinforcement/negative-yield notes for your family

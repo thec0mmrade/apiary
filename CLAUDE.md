@@ -11,9 +11,10 @@ The repo is consumed by copying/symlinking the folder into an agent's skill dire
 ## Layout and reading order
 
 - `SKILL.md` — entry point: the loop, the non-negotiable blueprint order (objective → **evaluation primitive first** → inspiration sources → cascade routes), the novelty-hunt vs impact-hunt selector, and the **hard rules** (§"Hard rules for every phase"). The hard rules are the ethical/authorization contract; do not weaken rules 1, 2, 5, or 6 without an explicit instruction.
-- `references/` — one file per phase (`ideation`, `evaluation`, `weaponization`, `cascade`), plus `stigmergy.md` (the commons trace protocol), `desync-pack.md` (worked HTTP domain pack), and `technique-harvest.md` (a cascade artifact). `SKILL.md` points to these; keep those pointers accurate when renaming.
+- `references/` — one file per phase (`ideation`, `evaluation`, `weaponization`, `cascade`), plus `stigmergy.md` (the commons trace protocol), `desync-pack.md` (worked HTTP domain pack), `technique-harvest.md` (a cascade artifact), and `formalized.md` (the math model behind the method — the *why* of the blueprint order). `SKILL.md` points to these; keep those pointers accurate when renaming.
 - `templates/` — working-file skeletons (`hypothesis`, `evidence-log`, `finding`, `journal`, `claims`, `forager-brief`). Copied at research start, not edited during a run.
 - `commons/<target>/` — the live data store (see below).
+- `assets/` — presentation only, never loaded at research time: `brand/` (logo lockups/marks/icon) and `diagrams/` (rendered versions of the README's loop/blueprint/commons diagrams). `docs/` — self-contained interactive HTML explainers and campaign writeups, linked from the README. Neither directory is part of the skill's agent-facing path; don't wire them into `SKILL.md`'s load order.
 
 ## How to run a research project from this repo
 

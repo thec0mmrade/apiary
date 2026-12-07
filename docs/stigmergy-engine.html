@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apiary — the stigmergy engine</title>
+<style>
+  :root{
+    --ink:#14120F; --ink2:#1C1A16; --panel:#201D18; --line:#332E26;
+    --amber:#F5B301; --amber-dim:#8A6412; --cream:#F4EFE4; --mut:#9A9183;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--ink);color:var(--cream);
+    font-family:"Space Grotesk",ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:1100px;margin:0 auto;padding:22px 20px 30px}
+  header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:4px}
+  h1{font-size:26px;font-weight:700;letter-spacing:-.5px;margin:0}
+  h1 .dot{color:var(--amber)}
+  .sub{color:var(--mut);font-size:14px;margin:2px 0 16px;line-height:1.5}
+  .stage{position:relative;background:linear-gradient(180deg,#17140F,#13110D);
+    border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  .phases{display:flex;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .chip{flex:1 1 0;min-width:120px;text-align:center;font-size:12.5px;font-weight:500;
+    padding:9px 6px;border-radius:10px;border:1px solid var(--line);color:var(--mut);
+    transition:all .3s ease;letter-spacing:.02em;white-space:nowrap}
+  .chip.on{background:var(--amber);color:var(--ink);border-color:var(--amber);
+    box-shadow:0 0 22px rgba(245,179,1,.35)}
+  .grid{display:grid;grid-template-columns:1fr 300px;gap:0}
+  @media(max-width:720px){.grid{grid-template-columns:1fr}}
+  canvas{display:block;width:100%;height:440px}
+  @media(max-width:720px){canvas{height:360px}}
+  .side{border-left:1px solid var(--line);display:flex;flex-direction:column}
+  @media(max-width:720px){.side{border-left:none;border-top:1px solid var(--line)}}
+  .side h2{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);
+    margin:0;padding:12px 16px 8px;font-weight:500}
+  .log{flex:1;overflow:hidden;padding:0 16px 12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:12px;line-height:1.75;min-height:200px}
+  .log div{opacity:0;transform:translateY(4px);animation:in .4s forwards}
+  @keyframes in{to{opacity:1;transform:none}}
+  .log .t{color:var(--amber)}
+  .log .m{color:var(--cream)}
+  .log .x{color:#E07B5A}
+  .log .g{color:#7CC48A}
+  .stats{display:flex;gap:18px;padding:10px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--mut)}
+  .stats b{color:var(--cream);font-weight:500;font-size:15px}
+  .stats .s{display:flex;flex-direction:column;gap:1px}
+  .controls{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+  button{background:#241F19;color:var(--cream);border:1px solid var(--line);border-radius:10px;
+    padding:9px 15px;font-size:13px;font-weight:500;cursor:pointer;display:inline-flex;
+    align-items:center;gap:7px;font-family:inherit;transition:border-color .2s,background .2s}
+  button:hover{border-color:var(--amber-dim);background:#2A251D}
+  button.primary{background:var(--amber);color:var(--ink);border-color:var(--amber)}
+  button.primary:hover{background:#ffc524}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .seg button{border:none;border-radius:0;background:transparent;padding:9px 13px}
+  .seg button.sel{background:var(--amber);color:var(--ink)}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--mut)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .sw{width:11px;height:11px;border-radius:3px;display:inline-block}
+  .foot{color:var(--mut);font-size:12.5px;line-height:1.6;margin-top:16px;max-width:760px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>apiary<span class="dot">.</span></h1>
+    <span class="sub" style="margin:0">the stigmergy engine — sessions that coordinate through traces, never messages</span>
+  </header>
+
+  <div class="stage">
+    <div class="phases" id="phases"></div>
+    <div class="grid">
+      <canvas id="c" aria-label="Animated honeycomb commons: three parallel foragers deposit pheromone traces that reinforce and decay over time"></canvas>
+      <div class="side">
+        <h2>Research journal</h2>
+        <div class="log" id="log"></div>
+        <div class="stats">
+          <div class="s"><b id="st-dep">0</b><span>traces laid</span></div>
+          <div class="s"><b id="st-find">0</b><span>bar crossings</span></div>
+          <div class="s"><b id="st-closed">0</b><span>paths closed</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="play"><span id="play-ico">❚❚</span> <span id="play-txt">Pause</span></button>
+    <button id="reset">↻ Reset</button>
+    <div class="seg" id="speed">
+      <button data-s="0.6">0.5×</button>
+      <button data-s="1" class="sel">1×</button>
+      <button data-s="2">2×</button>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span><i class="sw" style="background:#F5B301"></i> fresh trace (reinforced)</span>
+    <span><i class="sw" style="background:#8A6412"></i> decaying trace</span>
+    <span><i class="sw" style="background:#E07B5A"></i> aversion mark (closed)</span>
+    <span><i class="sw" style="background:#5DCAA5"></i> forager</span>
+  </div>
+
+  <p class="foot">Each outer cell is a seam in the commons. Foragers deposit typed traces onto it; a seam that keeps paying out stays bright as it's reinforced, while an abandoned one fades. The core stays empty — there is no central controller. When a forager finds its best path already closed by another's aversion mark, it turns away without spending a probe. That is coordination with no messages passing between them.</p>
+</div>
+
+<script>
+(function(){
+  var cv=document.getElementById("c"), ctx=cv.getContext("2d");
+  var AMBER="#F5B301", AMBER_RGB="245,179,1", TEAL="#5DCAA5", CORAL="#E07B5A", CREAM="#F4EFE4";
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var W=0,H=0,dpr=Math.min(window.devicePixelRatio||1,2);
+
+  function resize(){
+    var r=cv.getBoundingClientRect(); W=r.width; H=r.height;
+    cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+
+  var phaseNames=["Ideation","Evaluation","Weaponization","Cascade"];
+  var phaseEl=[];
+  var pw=document.getElementById("phases");
+  phaseNames.forEach(function(n){var d=document.createElement("div");d.className="chip";d.textContent=n;pw.appendChild(d);phaseEl.push(d);});
+
+  var NCELL=6, cells=[], foragers=[], particles=[], ripples=[];
+  var combX, combY, R, cr;
+  function layout(){
+    combX=W*0.40; combY=H*0.5;
+    R=Math.min(W*0.40,H*0.42)*0.52; cr=R*0.62;
+    cells=[];
+    for(var i=0;i<NCELL;i++){
+      var a=(-90+60*i)*Math.PI/180;
+      cells.push({x:combX+R*Math.cos(a), y:combY+R*Math.sin(a), I:0, closed:0, pulse:0});
+    }
+    var fa=[-130,-10,120];
+    foragers=fa.map(function(deg,k){
+      var a=deg*Math.PI/180, rad=R*2.05;
+      return {x:combX+rad*Math.cos(a), y:combY+rad*Math.sin(a), k:k,
+              set:[ [0,5],[1,2],[3,4] ][k], cd:0.6+k*0.5, hue:k};
+    });
+  }
+
+  function hexPath(x,y,rr){
+    ctx.beginPath();
+    for(var k=0;k<6;k++){var b=(60*k)*Math.PI/180;var px=x+rr*Math.cos(b),py=y+rr*Math.sin(b);k?ctx.lineTo(px,py):ctx.moveTo(px,py);}
+    ctx.closePath();
+  }
+
+  var running=!reduce, speed=1, t0=performance.now(), phaseT=0, phaseI=0;
+  var stDep=0, stFind=0, stClosed=0;
+  var logEl=document.getElementById("log"), logLines=[];
+  function log(cls,tag,msg){
+    logLines.unshift('<div><span class="t">'+tag+'</span> <span class="'+cls+'">'+msg+'</span></div>');
+    if(logLines.length>9) logLines.pop();
+    logEl.innerHTML=logLines.join("");
+  }
+
+  var events=[
+    {c:"m",m:"mgdump replay → flush_all confirmed",find:0},
+    {c:"g",m:"yield gradient reinforced",find:0},
+    {c:"m",m:"SECRET-PII-42 exfiltrated cross-principal",find:1},
+    {c:"m",m:"stats detail PREFIX forgery",find:1},
+    {c:"g",m:"cachedump dual-parser seam deepened",find:0},
+    {c:"m",m:"unauth self-service precondition collapse",find:1},
+    {c:"x",m:"CAS/expiry path closed · kill reason logged",find:0,close:1},
+    {c:"x",m:"over-broad aversion narrowed by explorer",find:0,close:1},
+    {c:"g",m:"landmark parked · dated open lead",find:0}
+  ];
+  var evi=0;
+
+  function spawn(f){
+    var pick=f.set[Math.floor(Math.random()*f.set.length)];
+    var cell=cells[pick];
+    var ev=events[evi%events.length]; evi++;
+    particles.push({x:f.x,y:f.y, cx:(f.x+cell.x)/2+(Math.random()-.5)*60,
+      cy:(f.y+cell.y)/2+(Math.random()-.5)*60, tx:cell.x,ty:cell.y,
+      t:0, sp:0.012+Math.random()*0.006, cell:pick, ev:ev, fk:f.hue});
+  }
+
+  function deposit(p){
+    var cell=cells[p.cell], ev=p.ev;
+    if(ev.close){ cell.closed=1.0; stClosed++; document.getElementById("st-closed").textContent=stClosed; }
+    else { cell.I=Math.min(1, cell.I+0.34); cell.closed=Math.max(0,cell.closed-0.5); }
+    cell.pulse=1;
+    ripples.push({x:cell.x,y:cell.y,r:cr*0.5,a:0.8,close:ev.close});
+    stDep++; document.getElementById("st-dep").textContent=stDep;
+    if(ev.find){ stFind++; document.getElementById("st-find").textContent=stFind; }
+    log(ev.c, "forager "+(p.fk+1), ev.m);
+  }
+
+  function qcurve(p,t){
+    var u=1-t;
+    return {x:u*u*p.x+2*u*t*p.cx+t*t*p.tx, y:u*u*p.y+2*u*t*p.cy+t*t*p.ty};
+  }
+
+  var last=performance.now();
+  function frame(now){
+    var dt=Math.min(now-last,50)/1000*speed; last=now;
+    if(running){
+      phaseT+=dt;
+      if(phaseT>0.85){phaseT=0;phaseI=(phaseI+1)%4;
+        phaseEl.forEach(function(e,i){e.classList.toggle("on",i===phaseI);});}
+      foragers.forEach(function(f){f.cd-=dt; if(f.cd<=0){f.cd=1.3+Math.random()*1.3; spawn(f);}});
+      for(var i=particles.length-1;i>=0;i--){var p=particles[i];p.t+=p.sp*speed*60*dt*0.6+p.sp;
+        if(p.t>=1){deposit(p);particles.splice(i,1);}}
+      cells.forEach(function(c){c.I*=Math.pow(0.86,dt); c.pulse*=Math.pow(0.02,dt); c.closed*=Math.pow(0.55,dt);});
+      for(var j=ripples.length-1;j>=0;j--){var rp=ripples[j];rp.r+=90*dt;rp.a-=1.6*dt;if(rp.a<=0)ripples.splice(j,1);}
+    }
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    foragers.forEach(function(f,i){
+      cells.filter(function(_,ci){return f.set.indexOf(ci)>=0;}).forEach(function(c){
+        ctx.strokeStyle="rgba(93,202,165,0.10)"; ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.lineTo(c.x,c.y);ctx.stroke();
+      });
+    });
+    ctx.strokeStyle="rgba(244,239,228,0.14)"; ctx.lineWidth=1.5;
+    hexPath(combX,combY,R*0.5); ctx.stroke();
+
+    cells.forEach(function(c){
+      var glow=c.I*20 + c.pulse*18;
+      ctx.save();
+      if(c.closed>0.05){
+        ctx.shadowColor="rgba(224,123,90,0.7)"; ctx.shadowBlur=14*c.closed;
+        hexPath(c.x,c.y,cr); ctx.fillStyle="rgba(224,123,90,"+(0.10+0.22*c.closed)+")"; ctx.fill();
+        ctx.strokeStyle="rgba(224,123,90,"+(0.5*c.closed+0.2)+")"; ctx.lineWidth=2; ctx.stroke();
+        ctx.shadowBlur=0;
+        var d=cr*0.34;
+        ctx.strokeStyle="rgba(224,123,90,"+(0.7*c.closed)+")"; ctx.lineWidth=2.4;
+        ctx.beginPath();ctx.moveTo(c.x-d,c.y-d);ctx.lineTo(c.x+d,c.y+d);
+        ctx.moveTo(c.x+d,c.y-d);ctx.lineTo(c.x-d,c.y+d);ctx.stroke();
+      } else {
+        ctx.shadowColor="rgba("+AMBER_RGB+",0.85)"; ctx.shadowBlur=glow;
+        hexPath(c.x,c.y,cr);
+        ctx.fillStyle="rgba("+AMBER_RGB+","+(0.08+0.82*c.I)+")"; ctx.fill();
+        ctx.strokeStyle="rgba("+AMBER_RGB+","+(0.22+0.6*c.I)+")"; ctx.lineWidth=2; ctx.stroke();
+      }
+      ctx.restore();
+    });
+
+    ripples.forEach(function(rp){
+      ctx.strokeStyle=(rp.close?"rgba(224,123,90,":"rgba("+AMBER_RGB+",")+rp.a+")";
+      ctx.lineWidth=2; hexPath(rp.x,rp.y,rp.r); ctx.stroke();
+    });
+
+    particles.forEach(function(p){
+      var pos=qcurve(p,p.t);
+      var col=["245,179,1","124,196,138","245,179,1"][p.fk];
+      ctx.save(); ctx.shadowColor="rgba("+col+",0.9)"; ctx.shadowBlur=12;
+      ctx.fillStyle="rgba("+col+",0.95)";
+      ctx.beginPath();ctx.arc(pos.x,pos.y,3.2,0,7);ctx.fill();
+      ctx.globalAlpha=0.35;
+      ctx.beginPath();ctx.arc(pos.x,pos.y,6,0,7);ctx.fill();
+      ctx.restore();
+    });
+
+    foragers.forEach(function(f){
+      ctx.save(); ctx.shadowColor="rgba(93,202,165,0.8)"; ctx.shadowBlur=10;
+      ctx.fillStyle=TEAL;
+      ctx.beginPath();
+      var s=6;
+      ctx.moveTo(f.x,f.y-s);ctx.lineTo(f.x+s,f.y+s*0.7);ctx.lineTo(f.x-s,f.y+s*0.7);ctx.closePath();ctx.fill();
+      ctx.restore();
+      ctx.fillStyle="rgba(154,145,131,0.9)"; ctx.font="11px ui-sans-serif,system-ui"; ctx.textAlign="center";
+      ctx.fillText("forager "+(f.k+1), f.x, f.y+s*0.7+15);
+    });
+  }
+
+  var playBtn=document.getElementById("play");
+  playBtn.onclick=function(){running=!running;
+    document.getElementById("play-ico").textContent=running?"❚❚":"▶";
+    document.getElementById("play-txt").textContent=running?"Pause":"Play";};
+  document.getElementById("reset").onclick=function(){
+    cells.forEach(function(c){c.I=0;c.closed=0;c.pulse=0;}); particles=[];ripples=[];
+    stDep=stFind=stClosed=0;evi=0;logLines=[];logEl.innerHTML="";
+    document.getElementById("st-dep").textContent="0";
+    document.getElementById("st-find").textContent="0";
+    document.getElementById("st-closed").textContent="0";
+    foragers.forEach(function(f,k){f.cd=0.6+k*0.5;});
+  };
+  document.querySelectorAll("#speed button").forEach(function(b){
+    b.onclick=function(){document.querySelectorAll("#speed button").forEach(function(x){x.classList.remove("sel");});
+      b.classList.add("sel"); speed=parseFloat(b.dataset.s);};
+  });
+
+  function boot(){ resize(); layout(); if(!running){ playBtn.querySelector("#play-ico").textContent="▶"; document.getElementById("play-txt").textContent="Play"; } }
+  window.addEventListener("resize",function(){resize();layout();});
+  boot();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

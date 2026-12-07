@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apiary — the memcached campaign</title>
+<style>
+  :root{
+    --ink:#14120F; --panel:#1C1A15; --card:#211E18; --line:#342F26;
+    --amber:#F5B301; --amber2:#BA7517; --teal:#5DCAA5; --coral:#E07B5A; --blue:#6AB8FF;
+    --cream:#F4EFE4; --mut:#9A9183;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--ink);color:var(--cream);
+    font-family:"Space Grotesk",ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1100px;margin:0 auto;padding:22px 20px 32px}
+  h1{font-size:24px;font-weight:700;letter-spacing:-.5px;margin:0 0 2px}
+  h1 .d{color:var(--amber)}
+  .sub{color:var(--mut);font-size:14px;margin:0 0 18px;line-height:1.5}
+  .main{display:grid;grid-template-columns:1fr 300px;gap:18px}
+  @media(max-width:820px){.main{grid-template-columns:1fr}}
+
+  .console{background:#100E0A;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .cbar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:#17140F}
+  .cbar .ttl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:500}
+  .cbar .who{margin-left:auto;font-size:12.5px;color:var(--teal);font-weight:500}
+  .term{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.72;
+    padding:12px 14px;height:362px;overflow-y:auto}
+  .ln{white-space:pre-wrap;word-break:break-word}
+  .ln .pf{display:inline-block;width:16px;color:var(--mut)}
+  .ln.sent{color:var(--amber)}
+  .ln.recv{color:var(--cream)}
+  .ln.recv .note{color:var(--teal)}
+  .ln.meta{color:var(--mut);font-style:italic}
+  .ln.hypo{color:var(--blue);margin-top:4px}
+  .ln.head{color:var(--teal);font-weight:500;margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+  .ln.pass{color:var(--teal);font-weight:500}
+  .ln.close{color:var(--coral);font-weight:500}
+  .ln.done{color:var(--amber);font-weight:500;margin-top:10px}
+  .cursor{display:inline-block;width:7px;height:14px;background:var(--amber);vertical-align:-2px;animation:bl 1s steps(2) infinite}
+  @keyframes bl{0%,50%{opacity:1}50.01%,100%{opacity:0}}
+
+  .side{display:flex;flex-direction:column;gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+  canvas#field{display:block;width:100%;height:190px}
+  .card h2{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:0 0 12px;font-weight:500}
+  .row{margin-bottom:14px}
+  .row:last-child{margin-bottom:0}
+  .row label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+  .row label b{color:var(--amber);font-weight:500;font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;accent-color:var(--amber);height:4px}
+  .seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .seg button{flex:1;border:none;border-radius:0;background:transparent;color:var(--cream);padding:7px;font-size:12px;cursor:pointer;font-family:inherit}
+  .seg button.sel{background:var(--amber);color:var(--ink)}
+  .controls{display:flex;gap:8px}
+  button.act{background:#241F19;color:var(--cream);border:1px solid var(--line);border-radius:9px;padding:9px 12px;
+    font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;flex:1;transition:border-color .2s,background .2s}
+  button.act:hover{border-color:var(--amber2);background:#2A251D}
+  button.act.primary{background:var(--amber);color:var(--ink);border-color:var(--amber)}
+  .readout{display:flex;gap:12px;font-size:11px;color:var(--mut)}
+  .readout b{display:block;color:var(--cream);font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}
+
+  .ledger{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .ledger h2{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:0 0 12px;font-weight:500;display:flex;justify-content:space-between}
+  .ledger .count{color:var(--amber)}
+  .find{display:flex;gap:11px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);opacity:0;transform:translateY(5px);animation:in .4s forwards}
+  .find:first-of-type{border-top:none}
+  @keyframes in{to{opacity:1;transform:none}}
+  .cls{flex:0 0 auto;font-size:11px;font-weight:500;padding:3px 8px;border-radius:6px;margin-top:1px}
+  .fbody{flex:1;min-width:0}
+  .fbody .ft{font-size:14px;font-weight:500;line-height:1.35}
+  .fbody .fm{font-size:12px;color:var(--mut);margin-top:3px;line-height:1.45}
+  .fbody .fm .seam{color:var(--amber2)}
+  .tag{display:inline-block;font-size:10.5px;padding:1px 7px;border-radius:20px;margin-left:6px;vertical-align:1px}
+  .tag.dual{background:rgba(93,202,165,.16);color:var(--teal)}
+  .tag.cont{background:rgba(224,123,90,.16);color:var(--coral)}
+  .empty{color:var(--mut);font-size:13px;padding:6px 0}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11px;color:var(--mut)}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .sw{width:10px;height:10px;border-radius:3px;display:inline-block}
+  .foot{color:var(--mut);font-size:12.5px;line-height:1.65;margin-top:18px;max-width:840px}
+  .foot a{color:var(--amber)} .foot code{color:var(--amber);background:#241f19;padding:1px 5px;border-radius:4px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>apiary<span class="d">.</span> <span style="font-weight:400;font-size:16px;color:var(--mut)">the memcached campaign</span></h1>
+  <p class="sub">Watch the foragers work — each probe is a live wire exchange against memcached 1.6.46, decided by a deterministic observable, then deposited into the commons.</p>
+
+  <div class="main">
+    <div class="console">
+      <div class="cbar">
+        <span class="ttl">forager probe console</span>
+        <span class="who" id="who">idle</span>
+      </div>
+      <div class="term" id="term"></div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <canvas id="field" aria-label="Six memcached seams; the seam under probe pulses"></canvas>
+      </div>
+      <div class="card">
+        <h2>Parameters</h2>
+        <div class="row">
+          <label>cascade ρ(M) <b id="vSpec">1.05</b></label>
+          <input type="range" id="spec" min="0.2" max="1.6" step="0.01" value="1.05">
+        </div>
+        <div class="row">
+          <label style="margin-bottom:6px">speed</label>
+          <div class="seg" id="speed">
+            <button data-s="0.6">0.5×</button><button data-s="1" class="sel">1×</button><button data-s="2">2×</button>
+          </div>
+        </div>
+        <div class="row controls">
+          <button class="act primary" id="play">❚❚ Pause</button>
+          <button class="act" id="reset">↻ Reset</button>
+        </div>
+        <div class="row readout">
+          <div><b id="rFind">0</b>findings</div>
+          <div><b id="rClose">0</b>closes</div>
+          <div><b id="rRep">0</b>reports</div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Impact classes</h2>
+        <div class="legend">
+          <span><i class="sw" style="background:#F5B301"></i> I1 authz</span>
+          <span><i class="sw" style="background:#6AB8FF"></i> I2 disclosure</span>
+          <span><i class="sw" style="background:#E07B5A"></i> I4 exhaustion</span>
+          <span><i class="sw" style="background:#5DCAA5"></i> I5 cross-principal</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ledger">
+    <h2>Findings ledger <span class="count"><span id="lCount">0</span> / 6 confirmed</span></h2>
+    <div id="list"><div class="empty">Press play — the console streams each probe and its verdict; confirmed findings land here.</div></div>
+  </div>
+
+  <p class="foot">Every exchange is a faithful memcached text-protocol session: <code>&gt;</code> is sent to the server, <code>&lt;</code> is its reply, and the verdict is a deterministic observable, never a judgement call. Foragers 1–2 work marked seams; forager 3 is the explorer on unmarked territory and on the <code>CAS / expiry / flush</code> seam, which closes with a kill reason. Raising ρ(M) past 1 makes a finding fast-follow to its cascade child. All six findings are from the fork's campaign, human-audit-verified, and reached upstream as <a href="https://github.com/memcached/memcached/issues/1368">memcached #1368</a> and <a href="https://github.com/memcached/memcached/issues/1369">#1369</a>.</p>
+</div>
+
+<script>
+(function(){
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var AMBER_RGB="245,179,1",TEAL="#5DCAA5",CORAL="#E07B5A",MUT="#9A9183";
+  var clsColor={I1:"#F5B301",I2:"#6AB8FF",I4:"#E07B5A",I5:"#5DCAA5"};
+  var clsBg={I1:"rgba(245,179,1,.15)",I2:"rgba(106,184,255,.16)",I4:"rgba(224,123,90,.16)",I5:"rgba(93,202,165,.16)"};
+
+  var seams=[
+    {short:"mgdump",name:"lru_crawler mgdump",fg:0,explorer:false,tau:0.15},
+    {short:"stats detail",name:"stats detail",fg:1,explorer:false,tau:0.15},
+    {short:"cachedump",name:"cachedump parser",fg:2,explorer:true,tau:0.12},
+    {short:"pinning",name:"constrained-peer pinning",fg:1,explorer:false,tau:0.1},
+    {short:"CAS/TTL",name:"CAS / expiry / flush",fg:2,explorer:true,closed:true,tau:0.05},
+    {short:"watch",name:"watch / SASL",fg:2,explorer:true,tau:0.05}
+  ];
+
+  function L(d,t,note){return {d:d,t:t,note:note};}
+  var probes=[
+    {fg:0,seam:0,hypo:"corpus: the crawler re-emits each item's fields — can a stored value be replayed as a command?",
+     lines:[L(">","set x 0 0 9"),L(">","flush_all"),L("<","STORED"),L(">","lru_crawler mgdump 1"),
+            L("<","key=x exp=-1 cas=4 cls=1 size=73"),L("<","flush_all","← replayed from stored value"),L("<","END"),
+            L(">","get y"),L("<","END","← y is gone")],
+     v:{k:"pass",cls:"I1",m:"stored-command injection — the replayed flush_all wiped the cache"},find:0,cascade:1},
+    {fg:0,seam:0,hypo:"cascade: if the replay stream ignores namespaces, another principal's value may surface",
+     lines:[L("#","principal A opens the mgdump replay pipeline"),L(">","lru_crawler mgdump 1"),
+            L("<","key=SECRET-PII-42 cls=1 size=128"),L("<","VALUE SECRET-PII-42 0 128"),
+            L("<","<principal B's record>","← crosses the trust boundary"),L("<","END")],
+     v:{k:"pass",cls:"I5",m:"cross-principal exfiltration — B's SECRET-PII-42 returned to A"},find:1,casChild:true},
+    {fg:2,seam:4,hypo:"explorer: probe CAS / expiry / flush lifecycle for a parser divergence",
+     lines:[L(">","set k 0 0 1"),L(">","9"),L("<","STORED"),L(">","cas k 0 0 1 999"),L("<","EXISTS","← matches spec"),
+            L(">","gat 30 k"),L("<","VALUE k 0 1 ... END")],
+     v:{k:"close",m:"no divergence from spec — lifecycle path closed, kill reason logged"}},
+    {fg:1,seam:1,hypo:"stats detail aggregates by prefix — can a crafted key forge another prefix's counters?",
+     lines:[L(">","stats detail on"),L("<","OK"),L(">","get app:cache:../billing:x"),L("<","END"),
+            L(">","stats detail dump"),L("<","PREFIX billing get 1 hit 0 set 0","← forged attribution"),L("<","END")],
+     v:{k:"pass",cls:"I2",m:"PREFIX stat forgery — counters attributed to a prefix the client never owned"},find:2,cascade:3},
+    {fg:1,seam:1,hypo:"cascade: what privilege does 'stats detail on' actually require?",
+     lines:[L("#","fresh, unauthenticated connection"),L(">","stats detail on"),L("<","OK","← no auth demanded")],
+     v:{k:"pass",cls:"I1",m:"precondition collapse — any unauth client self-enables the forgery surface"},find:3,casChild:true},
+    {fg:2,seam:2,hypo:"explorer (marked arm steered off by an over-broad aversion): diff cachedump vs mgdump framing",
+     lines:[L(">","stats cachedump 1 0"),L("<","ITEM x [9 b; 1733 s]"),L("<","END"),
+            L("#","cachedump and mgdump disagree on key framing")],
+     v:{k:"pass",cls:"I2",m:"dual-parser forgery — divergent framing lets a forged ITEM pass one parser"},find:4},
+    {fg:2,seam:5,hypo:"explorer: does the watch stream expose a cross-trust observable?",
+     lines:[L(">","watch fetchers"),L("<","OK"),L("<","ts=.. cmd=get key=x")],
+     v:{k:"close",m:"observable present but no cross-trust divergence — parked as a dated lead"}},
+    {fg:1,seam:3,hypo:"a slow constrained peer pins the output buffer — can retained bytes exhaust memory?",
+     lines:[L("#","constrained peer reads 1 byte/s; pin a 1 MB value"),L(">","get big"),L("<","VALUE big 0 1048576"),
+            L("#","output buffer retained; RSS climbs with pinned bytes"),L("<","<container cgroup OOM kill>","← process reaped")],
+     v:{k:"pass",cls:"I4",m:"output pinning → cgroup OOM (mechanism confirmed; severity contested on replication)",contested:true},find:5},
+    {fg:0,seam:4,hypo:"re-probe an expiry race under concurrent set",
+     lines:[L(">","set r 0 1 1"),L(">","1"),L("<","STORED"),L("#","wait past exp; concurrent set"),L(">","get r"),L("<","END")],
+     v:{k:"close",m:"expiry race behaves to spec — closed"}}
+  ];
+
+  var FIND={
+    0:{t:"lru_crawler mgdump stored-command injection",cls:"I1",seam:0,fg:0,m:"a stored key replays flush_all, proven end to end"},
+    1:{t:"cross-principal value exfiltration",cls:"I5",seam:0,fg:0,m:"another principal's SECRET-PII-42 returned through the mgdump replay pipeline",dual:true},
+    2:{t:"stats detail PREFIX stat forgery",cls:"I2",seam:1,fg:1,m:"forged prefix statistics injected into the detail stream"},
+    3:{t:"stats detail precondition collapse",cls:"I1",seam:1,fg:1,m:"any unauthenticated client can enable it itself — self-service forgery"},
+    4:{t:"dual-parser cachedump forgery",cls:"I2",seam:2,fg:2,m:"found by the unmarked explorer after an over-broad aversion mark steered the marked arm away"},
+    5:{t:"constrained-peer output pinning → cgroup-OOM",cls:"I4",seam:3,fg:1,m:"bytes-governed pinning drives a container OOM kill",contested:true}
+  };
+
+  var spec=1.05, speed=1, running=!reduce;
+  var pi=0, li=0, phase="head", acc=0, activeSeam=-1;
+  var order=[], closes=0, reports=0, done=false;
+  var term=document.getElementById("term");
+
+  function addLine(cls,text,prefix,note){
+    var d=document.createElement("div"); d.className="ln "+cls;
+    if(prefix!=null){var p=document.createElement("span");p.className="pf";p.textContent=prefix;d.appendChild(p);}
+    d.appendChild(document.createTextNode(text));
+    if(note){var n=document.createElement("span");n.className="note";n.textContent="   "+note;d.appendChild(n);}
+    term.appendChild(d); term.scrollTop=term.scrollHeight;
+  }
+
+  function reveal(fi){
+    if(order.indexOf(fi)>=0)return; order.push(fi); var f=FIND[fi]; seams[f.seam].tau+=0.5;
+    document.getElementById("rFind").textContent=order.length;
+    document.getElementById("lCount").textContent=order.length;
+    var L2=document.getElementById("list");
+    if(order.length===1)L2.innerHTML="";
+    var row=document.createElement("div"); row.className="find";
+    row.innerHTML='<span class="cls" style="background:'+clsBg[f.cls]+';color:'+clsColor[f.cls]+'">'+f.cls+'</span>'+
+      '<div class="fbody"><div class="ft">'+f.t+(f.dual?'<span class="tag dual">found by two foragers</span>':'')+
+      (f.contested?'<span class="tag cont">contested</span>':'')+'</div>'+
+      '<div class="fm">'+f.m+' · <span class="seam">'+seams[f.seam].name+'</span> · forager '+(f.fg+1)+'</div></div>';
+    L2.appendChild(row);
+    if(order.length>=6 && reports===0){reports=2;document.getElementById("rRep").textContent="2";}
+  }
+
+  function startProbe(){
+    var p=probes[pi];
+    activeSeam=p.seam; seams[p.seam].tau+=0.12;
+    document.getElementById("who").textContent="forager "+(p.fg+1)+(seams[p.seam].explorer?" · explorer":"")+"  ·  "+seams[p.seam].name;
+    var cf="";
+    if(p.casChild) cf = spec>=1 ? "  (cascade fast-follow · ρ(M)≥1)" : "  (surfaced later · ρ(M)<1)";
+    addLine("head","▸ forager "+(p.fg+1)+" probes "+seams[p.seam].name+cf,null);
+    addLine("hypo","hypothesis: "+p.hypo,null);
+  }
+  function stepLine(){
+    var p=probes[pi];
+    if(li<p.lines.length){
+      var ln=p.lines[li];
+      if(ln.d===">")addLine("sent",ln.t,">",ln.note);
+      else if(ln.d==="<")addLine("recv",ln.t,"<",ln.note);
+      else addLine("meta",ln.t,"·",ln.note);
+      li++;
+      return true;
+    }
+    return false;
+  }
+  function verdict(){
+    var p=probes[pi];
+    if(p.v.k==="pass"){
+      addLine("pass","✓ PASS · "+p.v.cls+" · deposit mark — "+p.v.m,"=");
+      if(p.find!=null)reveal(p.find);
+      seams[p.seam].tau+=0.4;
+    } else {
+      addLine("close","✗ CLOSE · aversion mark — "+p.v.m,"=");
+      closes+=4; document.getElementById("rClose").textContent=Math.min(closes,30);
+      seams[p.seam].tau+=0.05;
+    }
+    activeSeam=-1;
+  }
+
+  var last=performance.now();
+  function loop(now){
+    var dt=now-last; last=now;
+    for(var i=0;i<6;i++)seams[i].tau*=Math.pow(0.9,dt/1000);
+    if(seams[activeSeam]) seams[activeSeam].tau=Math.max(seams[activeSeam].tau,0.35);
+    if(running && !done){
+      acc+=dt;
+      var iv = (phase==="gap"?1050:470)/speed;
+      while(acc>=iv && !done){
+        acc-=iv;
+        if(phase==="head"){ startProbe(); phase="lines"; }
+        else if(phase==="lines"){ if(!stepLine()){ verdict(); phase="gap"; } }
+        else if(phase==="gap"){
+          pi++;
+          if(pi>=probes.length){ done=true; addLine("done","— campaign complete · 6/6 confirmed · filed upstream: memcached #1368, #1369 —",null); document.getElementById("who").textContent="complete"; }
+          else { li=0; phase="head"; }
+        }
+        iv=(phase==="gap"?1050:470)/speed;
+      }
+    }
+    draw(); requestAnimationFrame(loop);
+  }
+
+  var field=document.getElementById("field");
+  function setup(cv){var dpr=Math.min(window.devicePixelRatio||1,2),r=cv.getBoundingClientRect();
+    cv.width=r.width*dpr;cv.height=r.height*dpr;var c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);return {c:c,w:r.width,h:r.height};}
+  function hex(c,x,y,rr){c.beginPath();for(var k=0;k<6;k++){var b=(60*k)*Math.PI/180,px=x+rr*Math.cos(b),py=y+rr*Math.sin(b);k?c.lineTo(px,py):c.moveTo(px,py);}c.closePath();}
+  function draw(){
+    var o=setup(field),c=o.c;c.clearRect(0,0,o.w,o.h);
+    var cx=o.w*0.5,cy=o.h*0.5,R=Math.min(o.w,o.h)*0.34,cr=R*0.58,mx=0.6;
+    c.strokeStyle="rgba(244,239,228,0.1)";c.lineWidth=1.2;hex(c,cx,cy,R*0.5);c.stroke();
+    for(var i=0;i<6;i++){
+      var a=(-90+60*i)*Math.PI/180,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a),s=seams[i],I=Math.min(1,s.tau/mx);
+      c.save();
+      if(s.closed){
+        hex(c,x,y,cr);c.fillStyle="rgba(95,94,90,0.15)";c.fill();
+        c.strokeStyle="rgba(150,145,131,0.5)";c.lineWidth=1.6;c.setLineDash([3,3]);c.stroke();c.setLineDash([]);
+        var d=cr*0.26;c.strokeStyle="rgba(150,145,131,0.6)";c.lineWidth=1.6;
+        c.beginPath();c.moveTo(x-d,y-d);c.lineTo(x+d,y+d);c.moveTo(x+d,y-d);c.lineTo(x-d,y+d);c.stroke();
+      }else{
+        if(i===activeSeam){c.shadowColor="rgba("+AMBER_RGB+",0.95)";c.shadowBlur=22;}
+        else{c.shadowColor="rgba("+AMBER_RGB+",0.7)";c.shadowBlur=I*14;}
+        hex(c,x,y,cr);c.fillStyle="rgba("+AMBER_RGB+","+(0.07+0.8*I)+")";c.fill();
+        c.strokeStyle=s.explorer?"rgba(93,202,165,0.6)":"rgba("+AMBER_RGB+","+(0.25+0.5*I)+")";
+        c.lineWidth=i===activeSeam?2.4:1.6;if(s.explorer)c.setLineDash([4,3]);c.stroke();c.setLineDash([]);
+      }
+      c.restore();
+      c.fillStyle=s.closed?MUT:(I>0.4?"#241d10":"rgba(244,239,228,0.82)");
+      c.font="600 10.5px ui-sans-serif,system-ui";c.textAlign="center";c.fillText(s.short,x,y+3.5);
+    }
+  }
+
+  document.getElementById("spec").addEventListener("input",function(){spec=parseFloat(this.value);document.getElementById("vSpec").textContent=spec.toFixed(2);});
+  document.querySelectorAll("#speed button").forEach(function(b){b.onclick=function(){document.querySelectorAll("#speed button").forEach(function(x){x.classList.remove("sel");});b.classList.add("sel");speed=parseFloat(b.dataset.s);};});
+  document.getElementById("play").onclick=function(){running=!running;this.textContent=running?"❚❚ Pause":"▶ Play";};
+  document.getElementById("reset").onclick=function(){
+    pi=0;li=0;phase="head";acc=0;activeSeam=-1;order=[];closes=0;reports=0;done=false;
+    seams.forEach(function(s,i){s.tau=i<3?0.14:0.05;});
+    term.innerHTML="";
+    document.getElementById("rFind").textContent="0";document.getElementById("rClose").textContent="0";
+    document.getElementById("rRep").textContent="0";document.getElementById("lCount").textContent="0";
+    document.getElementById("who").textContent="idle";
+    document.getElementById("list").innerHTML='<div class="empty">Press play — the console streams each probe and its verdict; confirmed findings land here.</div>';
+  };
+  if(reduce)document.getElementById("play").textContent="▶ Play";
+  window.addEventListener("resize",draw);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

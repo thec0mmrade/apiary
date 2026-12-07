@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apiary — the Redis campaign</title>
+<style>
+  :root{
+    --ink:#14120F; --panel:#1C1A15; --card:#211E18; --line:#342F26;
+    --amber:#F5B301; --amber2:#BA7517; --teal:#5DCAA5; --coral:#E07B5A; --blue:#6AB8FF;
+    --cream:#F4EFE4; --mut:#9A9183;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--ink);color:var(--cream);
+    font-family:"Space Grotesk",ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1100px;margin:0 auto;padding:22px 20px 32px}
+  h1{font-size:24px;font-weight:700;letter-spacing:-.5px;margin:0 0 2px}
+  h1 .d{color:var(--amber)}
+  .sub{color:var(--mut);font-size:14px;margin:0 0 18px;line-height:1.5}
+  .main{display:grid;grid-template-columns:1fr 300px;gap:18px}
+  @media(max-width:820px){.main{grid-template-columns:1fr}}
+
+  .console{background:#100E0A;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .cbar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:#17140F}
+  .cbar .ttl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:500}
+  .cbar .who{margin-left:auto;font-size:12.5px;color:var(--teal);font-weight:500}
+  .term{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.72;
+    padding:12px 14px;height:388px;overflow-y:auto}
+  .ln{white-space:pre-wrap;word-break:break-word}
+  .ln .pf{display:inline-block;width:16px;color:var(--mut)}
+  .ln.sent{color:var(--amber)}
+  .ln.recv{color:var(--cream)}
+  .ln.recv .note{color:var(--teal)}
+  .ln.meta{color:var(--mut);font-style:italic}
+  .ln.hypo{color:var(--blue);margin-top:4px}
+  .ln.head{color:var(--teal);font-weight:500;margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+  .ln.pass{color:var(--teal);font-weight:500}
+  .ln.below{color:var(--blue);font-weight:500}
+  .ln.park{color:var(--mut);font-weight:500}
+  .ln.close{color:var(--coral);font-weight:500}
+  .ln.done{color:var(--amber);font-weight:500;margin-top:10px}
+
+  .side{display:flex;flex-direction:column;gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+  canvas#field{display:block;width:100%;height:190px}
+  .card h2{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:0 0 12px;font-weight:500}
+  .row{margin-bottom:14px}
+  .row:last-child{margin-bottom:0}
+  .row label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+  .row label b{color:var(--amber);font-weight:500;font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;accent-color:var(--amber);height:4px}
+  .seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .seg button{flex:1;border:none;border-radius:0;background:transparent;color:var(--cream);padding:7px;font-size:12px;cursor:pointer;font-family:inherit}
+  .seg button.sel{background:var(--amber);color:var(--ink)}
+  .controls{display:flex;gap:8px}
+  button.act{background:#241F19;color:var(--cream);border:1px solid var(--line);border-radius:9px;padding:9px 12px;
+    font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;flex:1;transition:border-color .2s,background .2s}
+  button.act:hover{border-color:var(--amber2);background:#2A251D}
+  button.act.primary{background:var(--amber);color:var(--ink);border-color:var(--amber)}
+  .readout{display:flex;gap:10px;font-size:11px;color:var(--mut)}
+  .readout b{display:block;color:var(--cream);font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}
+
+  .ledger{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .ledger h2{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:0 0 12px;font-weight:500;display:flex;justify-content:space-between}
+  .ledger .count{color:var(--amber)}
+  .find{display:flex;gap:11px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);opacity:0;transform:translateY(5px);animation:in .4s forwards}
+  .find:first-of-type{border-top:none}
+  @keyframes in{to{opacity:1;transform:none}}
+  .cls{flex:0 0 auto;font-size:11px;font-weight:500;padding:3px 8px;border-radius:6px;margin-top:1px;white-space:nowrap}
+  .fbody{flex:1;min-width:0}
+  .fbody .ft{font-size:14px;font-weight:500;line-height:1.35}
+  .fbody .fm{font-size:12px;color:var(--mut);margin-top:3px;line-height:1.45}
+  .fbody .fm .seam{color:var(--amber2)}
+  .tag{display:inline-block;font-size:10.5px;padding:1px 7px;border-radius:20px;margin-left:6px;vertical-align:1px}
+  .tag.cross{background:rgba(93,202,165,.16);color:var(--teal)}
+  .tag.below{background:rgba(106,184,255,.14);color:var(--blue)}
+  .tag.park{background:rgba(154,145,131,.16);color:var(--mut)}
+  .tag.rf{background:rgba(245,179,1,.16);color:var(--amber)}
+  .empty{color:var(--mut);font-size:13px;padding:6px 0}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11px;color:var(--mut)}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .sw{width:10px;height:10px;border-radius:3px;display:inline-block}
+  .foot{color:var(--mut);font-size:12.5px;line-height:1.65;margin-top:18px;max-width:850px}
+  .foot a{color:var(--amber)} .foot code{color:var(--amber);background:#241f19;padding:1px 5px;border-radius:4px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>apiary<span class="d">.</span> <span style="font-weight:400;font-size:16px;color:var(--mut)">the Redis campaign</span></h1>
+  <p class="sub">A non-HTTP run against Redis 8.12.1 — one cross-client bar crossing, two below-the-bar parser bugs filed upstream, a dormant lead, and hard negative coverage. Watch the RESP exchanges and their verdicts.</p>
+
+  <div class="main">
+    <div class="console">
+      <div class="cbar">
+        <span class="ttl">forager probe console · RESP</span>
+        <span class="who" id="who">idle</span>
+      </div>
+      <div class="term" id="term"></div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <canvas id="field" aria-label="Six Redis seams; the seam under probe pulses"></canvas>
+      </div>
+      <div class="card">
+        <h2>Parameters</h2>
+        <div class="row">
+          <label>cascade ρ(M) <b id="vSpec">1.05</b></label>
+          <input type="range" id="spec" min="0.2" max="1.6" step="0.01" value="1.05">
+        </div>
+        <div class="row">
+          <label style="margin-bottom:6px">speed</label>
+          <div class="seg" id="speed">
+            <button data-s="0.6">0.5×</button><button data-s="1" class="sel">1×</button><button data-s="2">2×</button>
+          </div>
+        </div>
+        <div class="row controls">
+          <button class="act primary" id="play">❚❚ Pause</button>
+          <button class="act" id="reset">↻ Reset</button>
+        </div>
+        <div class="row readout">
+          <div><b id="rCross">0</b>bar crossing</div>
+          <div><b id="rClose">0</b>closes</div>
+          <div><b id="rRep">0</b>reports</div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Verdict types</h2>
+        <div class="legend">
+          <span><i class="sw" style="background:#5DCAA5"></i> bar crossing</span>
+          <span><i class="sw" style="background:#6AB8FF"></i> below bar</span>
+          <span><i class="sw" style="background:#9A9183"></i> parked lead</span>
+          <span><i class="sw" style="background:#E07B5A"></i> closed path</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ledger">
+    <h2>Findings ledger <span class="count" id="lhead">results appear as probes resolve</span></h2>
+    <div id="list"><div class="empty">Press play — the console streams each RESP probe and its verdict; results land here, closes stay in the counter.</div></div>
+  </div>
+
+  <p class="foot">Faithful RESP sessions: <code>&gt;</code> is sent, <code>&lt;</code> is Redis's reply. Verdicts are deterministic: a <span style="color:var(--teal)">bar crossing</span> is demonstrated cross-client harm, <span style="color:var(--blue)">below bar</span> is a real bug whose impact doesn't clear the threshold (filed as <a href="https://github.com/redis/redis/issues/16442">redis #16442</a>, <a href="https://github.com/redis/redis/issues/16443">#16443</a>, <a href="https://github.com/redis/redis/issues/16444">#16444</a>), a <span style="color:var(--mut)">parked lead</span> is blocked by a precondition, and a <span style="color:var(--coral)">close</span> is a ruled-out path with a kill reason. The highest-yield seam, <code>tracking.c</code>, is sampled ~3× and reinforced twice.</p>
+</div>
+
+<script>
+(function(){
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var AMBER_RGB="245,179,1",TEAL="#5DCAA5",CORAL="#E07B5A",BLUE="#6AB8FF",MUT="#9A9183";
+
+  var seams=[
+    {short:"tracking",name:"CLIENT TRACKING (tracking.c)",fg:0,explorer:false,tau:0.18},
+    {short:"networking",name:"inline / multibulk (networking.c)",fg:1,explorer:false,tau:0.12},
+    {short:"t_bitmap",name:"bitmap span (t_bitmap)",fg:2,explorer:true,tau:0.1},
+    {short:"acl",name:"ACL identity (acl.c)",fg:1,explorer:false,tau:0.08},
+    {short:"blocked",name:"blocking / pubsub",fg:2,explorer:true,tau:0.08},
+    {short:"RESTORE",name:"RESTORE validation",fg:0,explorer:false,tau:0.08}
+  ];
+
+  function L(d,t,note){return {d:d,t:t,note:note};}
+  var probes=[
+    {fg:0,seam:0,hypo:"CLIENT TRACKING REDIRECT only checks the target id exists — can invalidations be pointed at another client's stream?",
+     lines:[L("#","victim is client 42, tracking its own keys"),L(">","CLIENT TRACKING ON REDIRECT 42"),L("<","+OK"),
+            L("#","attacker writes a key the victim cached"),L(">","SET foo bar"),L("<","+OK"),
+            L("<",">2 invalidate [\"foo\"]","← push rendered into client 42's stream"),
+            L(">","CLIENT INFO   (on victim)"),L("<","... redir=-1 ...","← victim unaware it was redirected")],
+     v:{k:"pass",cls:"I5",m:"push injection — invalidation rendered into another client's stream (proven ×2)"},
+     ledger:{type:"cross",cls:"I5",t:"CLIENT TRACKING push injection",seam:0,fg:0,m:"REDIRECT validates only target existence; victim's redir stays -1 — F-B-001"},cascade:true},
+    {fg:0,seam:0,hypo:"cascade: are forged __redis__:invalidate frames distinguishable from genuine server pushes?",
+     lines:[L(">","PUBLISH __redis__:invalidate \"session:victim\""),L("<",":1"),
+            L("<","message __redis__:invalidate session:victim","← byte-identical to a real invalidation")],
+     v:{k:"reinforce",m:"forged-invalidate channel confirmed — reinforce tracking gradient ×2"},casChild:true,rf:true},
+    {fg:1,seam:1,hypo:"RESP2 inline commands are scanned with strchr for newline — what does an embedded NUL do?",
+     lines:[L(">","PING\\x00EXTRA\\r\\n","(inline, embedded NUL)"),L("<","(no reply, no error, no close)","← connection silently wedged"),
+            L("#","networking.c:3278 strchr('\\n') — NUL-unsafe scan; same at :3433")],
+     v:{k:"below",m:"inline NUL wedge — permanent per-connection hang; own-connection only, below bar"},
+     ledger:{type:"below",t:"RESP2 inline NUL wedge",seam:1,fg:1,m:"NUL-unsafe strchr scan permanently wedges the connection — real bug, per-connection only → upstream draft"}},
+    {fg:1,seam:1,hypo:"docs say the multibulk count caps at 1Mi — is the real limit the same?",
+     lines:[L(">","*2147483647\\r\\n","(multibulk count = INT_MAX)"),
+            L("<","-ERR Protocol error: expected '$', got ' '","← count accepted, parser waited for elements"),
+            L("#","real limit is ll > INT_MAX; argv grows in 1024-slot chunks — no amplification")],
+     v:{k:"below",m:"count accepted far past documented limit; conformance gap, no memory amplification"},
+     ledger:{type:"below",t:"multibulk count to INT_MAX",seam:1,fg:1,m:"element-count limit is INT_MAX, not the documented 1Mi; progressive argv means no up-front amplification → upstream draft"}},
+    {fg:2,seam:2,hypo:"a RESTORE bitmap can declare a 2^60 span from 8 bytes, and the span guard is skipped on replay paths — can BITOP-NOT exhaust memory?",
+     lines:[L(">","RESTORE k 0 <8-byte bitmap, byte_len=2^60-1>"),L("<","+OK","← installed at ~zero resident cost"),
+            L(">","BITOP NOT dst k"),L("<","(blocked)","← needs master / AOF-replay path to skip bitopMustObey"),
+            L("#","span guard skipped only on AOF / replication replay")],
+     v:{k:"park",m:"dormant I4 lead — master/AOF precondition blocks local proof; landmark dated, keep sampling"},
+     ledger:{type:"park",cls:"I4",t:"RESTORE bitmap span amplification",seam:2,fg:2,m:"2^60 span from an 8-byte payload; only span guard is skipped on replay paths — parked pending a master/replica rig"}},
+    {fg:0,seam:5,hypo:"do malformed Roaring-bitmap RESTORE payloads slip past validation (I3)?",
+     lines:[L(">","RESTORE b 0 <truncated array>"),L("<","-ERR Bad data format"),
+            L(">","RESTORE b 0 <header mismatch>"),L("<","-ERR Bad data format"),L("#","17/17 malformed variants rejected")],
+     v:{k:"close",m:"T-03 — validation chain holds, 17/17 rejected; path closed",n:2}},
+    {fg:1,seam:3,hypo:"does an ACL identity switch skip the pubsub-stamp / tracking-flush, leaving a stale subscriber (I1/I2)?",
+     lines:[L(">","ACL DELUSER alice"),L("<",":1"),
+            L("#","alice's subscriber clients closed synchronously (disableTracking + clearPubSubState)")],
+     v:{k:"close",m:"T-07 — DELUSER deauthenticates and closes subscribers synchronously; source-level close",n:2}},
+    {fg:2,seam:4,hypo:"explorer: can a blocking op be starved forever, or a pubsub server-table desync trip the assert (I4/I3)?",
+     lines:[L(">","BLPOP k 0","(victim blocks on a wrong-type key)"),L(">","TYPE k"),L("<","+list","← type-restore wakes and serves the client"),
+            L("#","pubsub removal paths symmetric — assert unreachable")],
+     v:{k:"close",m:"T-09 + T-08 — blocking-wake is victim-opted and reclaimable; pubsub paths symmetric",n:3}},
+    {fg:0,seam:0,hypo:"is there a window to misdeliver a pending invalidation to a swapped-in client (I5/I2)?",
+     lines:[L("#","pending keys enqueued only for target == server.current_client"),L(">","GET foo","(tracking on)"),L("<","$3 bar"),
+            L("#","flushed in the same command's afterCommandEx — no swap window")],
+     v:{k:"close",m:"T-02 — no client-swap window; pending push flushed same-command",n:2}}
+  ];
+
+  var spec=1.05, speed=1, running=!reduce;
+  var pi=0, li=0, phase="head", acc=0, activeSeam=-1;
+  var cross=0, below=0, parked=0, closes=0, reports=0, done=false, firstRow=true;
+  var term=document.getElementById("term");
+
+  function addLine(cls,text,prefix,note){
+    var d=document.createElement("div"); d.className="ln "+cls;
+    if(prefix!=null){var p=document.createElement("span");p.className="pf";p.textContent=prefix;d.appendChild(p);}
+    d.appendChild(document.createTextNode(text));
+    if(note){var n=document.createElement("span");n.className="note";n.textContent="   "+note;d.appendChild(n);}
+    term.appendChild(d); term.scrollTop=term.scrollHeight;
+  }
+
+  function updHead(){
+    var parts=[];
+    parts.push(cross+" crossing"); if(below)parts.push(below+" below bar"); if(parked)parts.push(parked+" parked");
+    document.getElementById("lhead").textContent=parts.join(" · ");
+  }
+  function addRow(lg){
+    var L2=document.getElementById("list");
+    if(firstRow){L2.innerHTML="";firstRow=false;}
+    var badge, bcls;
+    if(lg.type==="cross"){badge="I5";bcls="color:"+TEAL+";background:rgba(93,202,165,.16)";}
+    else if(lg.type==="park"){badge=lg.cls||"I4";bcls="color:"+BLUE+";background:rgba(106,184,255,.14)";}
+    else {badge="RB";bcls="color:"+MUT+";background:rgba(154,145,131,.16)";}
+    var tag = lg.type==="cross"?'<span class="tag cross">bar crossing</span>':
+              lg.type==="below"?'<span class="tag below">below bar · upstream draft</span>':
+              '<span class="tag park">dormant lead</span>';
+    var row=document.createElement("div"); row.className="find"; row.id="row-"+lg.seam+"-"+lg.type;
+    row.innerHTML='<span class="cls" style="'+bcls+'">'+badge+'</span>'+
+      '<div class="fbody"><div class="ft">'+lg.t+tag+'</div>'+
+      '<div class="fm">'+lg.m+' · <span class="seam">'+seams[lg.seam].name+'</span> · forager '+(lg.fg+1)+'</div></div>';
+    L2.appendChild(row);
+  }
+
+  function startProbe(){
+    var p=probes[pi];
+    activeSeam=p.seam; seams[p.seam].tau+=0.12;
+    document.getElementById("who").textContent="forager "+(p.fg+1)+(seams[p.seam].explorer?" · explorer":"")+"  ·  "+seams[p.seam].name;
+    var cf=""; if(p.casChild) cf = spec>=1 ? "  (cascade fast-follow · ρ(M)≥1)" : "  (surfaced later · ρ(M)<1)";
+    addLine("head","▸ forager "+(p.fg+1)+" probes "+seams[p.seam].name+cf,null);
+    addLine("hypo","hypothesis: "+p.hypo,null);
+  }
+  function stepLine(){
+    var p=probes[pi];
+    if(li<p.lines.length){var ln=p.lines[li];
+      if(ln.d===">")addLine("sent",ln.t,">",ln.note);
+      else if(ln.d==="<")addLine("recv",ln.t,"<",ln.note);
+      else addLine("meta",ln.t,"·",ln.note);
+      li++; return true;}
+    return false;
+  }
+  function verdict(){
+    var p=probes[pi], v=p.v;
+    if(v.k==="pass"){ addLine("pass","✓ BAR CROSSING · "+v.cls+" · deposit mark — "+v.m,"="); cross++; document.getElementById("rCross").textContent=cross; seams[p.seam].tau+=0.45; if(p.ledger)addRow(p.ledger); }
+    else if(v.k==="reinforce"){ addLine("pass","✓ REINFORCE · "+v.m,"="); seams[p.seam].tau+=0.4;
+      var r=document.getElementById("row-0-cross"); if(r && r.querySelector(".ft") && !r.querySelector(".tag.rf")){var s=document.createElement("span");s.className="tag rf";s.textContent="reinforced ×2";r.querySelector(".ft").appendChild(s);} }
+    else if(v.k==="below"){ addLine("below","▣ BELOW BAR · robustness · "+v.m,"="); below++; seams[p.seam].tau+=0.2; if(p.ledger)addRow(p.ledger);
+      if(below>=2 && reports===0){reports=3;document.getElementById("rRep").textContent="3";} }
+    else if(v.k==="park"){ addLine("park","◷ PARKED · dormant lead · "+v.m,"="); parked++; seams[p.seam].tau+=0.18; if(p.ledger)addRow(p.ledger); }
+    else { addLine("close","✗ CLOSE · aversion mark — "+v.m,"="); closes+=(v.n||2); document.getElementById("rClose").textContent=Math.min(closes,9); seams[p.seam].tau+=0.05; }
+    updHead(); activeSeam=-1;
+  }
+
+  var last=performance.now();
+  function loop(now){
+    var dt=now-last; last=now;
+    for(var i=0;i<6;i++)seams[i].tau*=Math.pow(0.9,dt/1000);
+    if(seams[activeSeam]) seams[activeSeam].tau=Math.max(seams[activeSeam].tau,0.35);
+    if(running && !done){
+      acc+=dt; var iv=(phase==="gap"?1050:470)/speed;
+      while(acc>=iv && !done){ acc-=iv;
+        if(phase==="head"){ startProbe(); phase="lines"; }
+        else if(phase==="lines"){ if(!stepLine()){ verdict(); phase="gap"; } }
+        else if(phase==="gap"){ pi++;
+          if(pi>=probes.length){ done=true; addLine("done","— campaign complete · 1 bar crossing · 2 below bar · 1 parked · "+Math.min(closes,9)+" closes · filed: redis #16442, #16443, #16444 —",null); document.getElementById("who").textContent="complete"; }
+          else { li=0; phase="head"; } }
+        iv=(phase==="gap"?1050:470)/speed;
+      }
+    }
+    draw(); requestAnimationFrame(loop);
+  }
+
+  var field=document.getElementById("field");
+  function setup(cv){var dpr=Math.min(window.devicePixelRatio||1,2),r=cv.getBoundingClientRect();
+    cv.width=r.width*dpr;cv.height=r.height*dpr;var c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);return {c:c,w:r.width,h:r.height};}
+  function hex(c,x,y,rr){c.beginPath();for(var k=0;k<6;k++){var b=(60*k)*Math.PI/180,px=x+rr*Math.cos(b),py=y+rr*Math.sin(b);k?c.lineTo(px,py):c.moveTo(px,py);}c.closePath();}
+  function draw(){
+    var o=setup(field),c=o.c;c.clearRect(0,0,o.w,o.h);
+    var cx=o.w*0.5,cy=o.h*0.5,R=Math.min(o.w,o.h)*0.34,cr=R*0.58,mx=0.6;
+    c.strokeStyle="rgba(244,239,228,0.1)";c.lineWidth=1.2;hex(c,cx,cy,R*0.5);c.stroke();
+    for(var i=0;i<6;i++){
+      var a=(-90+60*i)*Math.PI/180,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a),s=seams[i],I=Math.min(1,s.tau/mx);
+      c.save();
+      if(i===activeSeam){c.shadowColor="rgba("+AMBER_RGB+",0.95)";c.shadowBlur=22;}
+      else{c.shadowColor="rgba("+AMBER_RGB+",0.7)";c.shadowBlur=I*14;}
+      hex(c,x,y,cr);c.fillStyle="rgba("+AMBER_RGB+","+(0.07+0.8*I)+")";c.fill();
+      c.strokeStyle=s.explorer?"rgba(93,202,165,0.6)":"rgba("+AMBER_RGB+","+(0.25+0.5*I)+")";
+      c.lineWidth=i===activeSeam?2.4:1.6;if(s.explorer)c.setLineDash([4,3]);c.stroke();c.setLineDash([]);
+      c.restore();
+      c.fillStyle=(I>0.4?"#241d10":"rgba(244,239,228,0.82)");
+      c.font="600 10.5px ui-sans-serif,system-ui";c.textAlign="center";c.fillText(s.short,x,y+3.5);
+    }
+  }
+
+  document.getElementById("spec").addEventListener("input",function(){spec=parseFloat(this.value);document.getElementById("vSpec").textContent=spec.toFixed(2);});
+  document.querySelectorAll("#speed button").forEach(function(b){b.onclick=function(){document.querySelectorAll("#speed button").forEach(function(x){x.classList.remove("sel");});b.classList.add("sel");speed=parseFloat(b.dataset.s);};});
+  document.getElementById("play").onclick=function(){running=!running;this.textContent=running?"❚❚ Pause":"▶ Play";};
+  document.getElementById("reset").onclick=function(){
+    pi=0;li=0;phase="head";acc=0;activeSeam=-1;cross=0;below=0;parked=0;closes=0;reports=0;done=false;firstRow=true;
+    seams.forEach(function(s,i){s.tau=i===0?0.18:(i<3?0.11:0.08);});
+    term.innerHTML="";
+    document.getElementById("rCross").textContent="0";document.getElementById("rClose").textContent="0";
+    document.getElementById("rRep").textContent="0";document.getElementById("who").textContent="idle";
+    document.getElementById("lhead").textContent="results appear as probes resolve";
+    document.getElementById("list").innerHTML='<div class="empty">Press play — the console streams each RESP probe and its verdict; results land here, closes stay in the counter.</div>';
+  };
+  if(reduce)document.getElementById("play").textContent="▶ Play";
+  window.addEventListener("resize",draw);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

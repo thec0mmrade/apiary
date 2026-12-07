@@ -5,6 +5,10 @@
   </picture>
 </p>
 
+<p align="center">
+  <a href="docs/stigmergy-engine.html"><img alt="Animated: foragers depositing marks, aversion marks and gradients into the commons, with a live research journal" src="assets/diagrams/stigmergy-engine.gif" width="820"></a>
+</p>
+
 > **Stigmergy commons merged in.** This skill now includes a **cross-project pheromone commons** — `commons/` — where every research run deposits typed, falsifiable traces (verified facts, closed paths with kill reasons, yield gradients, dated leads) that future sessions inherit, plus the fan-out protocol for parallel foragers. See `references/stigmergy.md` for the trace protocol and `commons/` for the live fields (bootstrapped from the skill's validation campaign against Redis, memcached, HTTP desync, and NATS, then enriched by three post-publication research rounds). The experimental history lives in the [apiary-stigmergy fork](https://github.com/thec0mmrade/apiary-stigmergy).
 
 A methodology skill for conducting **novel security research** — inventing new attack techniques, testing them at scale, weaponizing proven findings, and cascading discoveries into further research — built for AI-driven research loops (OpenCode/Claude-style agents) with a human researcher at the cascade.
@@ -91,12 +95,6 @@ The blueprint order (design the evaluation primitive *before* ideating) and the 
 ![Blueprint order: Objective → Evaluation (designed first) → Inspiration → Cascade routes, then the loop runs](assets/diagrams/blueprint-order.png)
 
 ![The stigmergy commons: a research session deposits marks, aversion marks, gradients and landmarks into commons/, inherited by every future session](assets/diagrams/stigmergy-commons.png)
-
-The stigmergy engine in motion — foragers deposit typed traces onto the honeycomb of seams; reinforced seams stay bright, abandoned ones fade, and a seam closed by another forager's aversion mark is skipped without a probe (a recording of the interactive page below):
-
-<p align="center">
-  <a href="docs/stigmergy-engine.html"><img alt="Animated: foragers depositing marks, aversion marks and gradients into the commons, with a live research journal" src="assets/diagrams/stigmergy-engine.gif" width="820"></a>
-</p>
 
 Self-contained interactive pages (open in a browser) and the formal model live under [`docs/`](docs/) and [`references/formalized.md`](references/formalized.md):
 

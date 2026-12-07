@@ -1,7 +1,9 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/apiary-lockup-dark.png">
-  <img alt="apiary" src="assets/brand/apiary-lockup-light.png" width="420">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/apiary-lockup-dark.png">
+    <img alt="apiary" src="assets/brand/apiary-lockup-light.png" width="420">
+  </picture>
+</p>
 
 > **Stigmergy commons merged in.** This skill now includes a **cross-project pheromone commons** — `commons/` — where every research run deposits typed, falsifiable traces (verified facts, closed paths with kill reasons, yield gradients, dated leads) that future sessions inherit, plus the fan-out protocol for parallel foragers. See `references/stigmergy.md` for the trace protocol and `commons/` for the live fields (bootstrapped from the skill's validation campaign against Redis, memcached, HTTP desync, and NATS, then enriched by three post-publication research rounds). The experimental history lives in the [apiary-stigmergy fork](https://github.com/thec0mmrade/apiary-stigmergy).
 
@@ -89,6 +91,12 @@ The blueprint order (design the evaluation primitive *before* ideating) and the 
 ![Blueprint order: Objective → Evaluation (designed first) → Inspiration → Cascade routes, then the loop runs](assets/diagrams/blueprint-order.png)
 
 ![The stigmergy commons: a research session deposits marks, aversion marks, gradients and landmarks into commons/, inherited by every future session](assets/diagrams/stigmergy-commons.png)
+
+The stigmergy engine in motion — foragers deposit typed traces onto the honeycomb of seams; reinforced seams stay bright, abandoned ones fade, and a seam closed by another forager's aversion mark is skipped without a probe (a recording of the interactive page below):
+
+<p align="center">
+  <a href="docs/stigmergy-engine.html"><img alt="Animated: foragers depositing marks, aversion marks and gradients into the commons, with a live research journal" src="assets/diagrams/stigmergy-engine.gif" width="820"></a>
+</p>
 
 Self-contained interactive pages (open in a browser) and the formal model live under [`docs/`](docs/) and [`references/formalized.md`](references/formalized.md):
 

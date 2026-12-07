@@ -98,7 +98,6 @@ Self-contained interactive pages (open in a browser) and the formal model live u
 | [`docs/stigmergy-engine.html`](docs/stigmergy-engine.html) | Animated walk through the loop and commons deposits |
 | [`docs/memcached-campaign.html`](docs/memcached-campaign.html) | The memcached 1.6.46 campaign, findings → upstream issues |
 | [`docs/redis-campaign.html`](docs/redis-campaign.html) | The Redis 8.12.1 campaign writeup |
-| [`docs/drug-discovery-mapping.html`](docs/drug-discovery-mapping.html) | The methodology mapped onto drug-discovery search |
 
 ## Ethics
 

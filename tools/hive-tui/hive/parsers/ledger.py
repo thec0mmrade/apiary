@@ -14,9 +14,10 @@ from dataclasses import dataclass, field
 
 from ._md import field_lines, norm, plain, sections, strip_fences, tables
 
-# Project-prefixed ids (H-, HP-, FIND- …): letters, hyphen, then a digit.
-_HYP_ID = re.compile(r"^([A-Z]{1,4}-\d[\w-]*)", re.I)
-_FIND_ID = re.compile(r"^([A-Z]{1,4}-\d[\w-]*)", re.I)
+# Project-prefixed ids: uppercase start, >=2 hyphen-separated alnum segments.
+# Accepts H-0007-003, HP-1, H-F3-1 (forager-prefixed), FIND-1 ...
+_HYP_ID = re.compile(r"^([A-Z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)+)", re.I)
+_FIND_ID = re.compile(r"^([A-Z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)+)", re.I)
 _BRACKET_STATUS = re.compile(r"\[status:\s*([\w-]+)[^\]]*\]", re.I)
 # Title words that name a status (mapped) or carry confidence (→ proposed).
 _TITLE_STATUS = (("parked", "parked"), ("closed", "parked"), ("anomaly", "anomaly"),
@@ -69,11 +70,13 @@ def _title_parts(title: str, id_match: re.Match) -> tuple[str, str]:
     low = rest.lower()
     if not status:
         status = next((mapped for word, mapped in _TITLE_STATUS if word in low), "")
-    segments = [s.strip(" ·—:–-") for s in rest.split("·")]
-    kept = [s for s in segments
-            if s and not any(w in s.lower() for w, _ in _TITLE_STATUS)
-            and not any(w == s.lower() or s.lower().startswith(w) for w in _TITLE_CONFIDENCE)]
-    family = plain(" · ".join(kept)) if kept else ""
+    family = ""
+    if "·" in rest:  # agent batch format: "HP-1 · HIGH · <family>"
+        segments = [s.strip(" ·—:–-") for s in rest.split("·")]
+        kept = [s for s in segments
+                if s and not any(w in s.lower() for w, _ in _TITLE_STATUS)
+                and not any(s.lower().startswith(w) for w in _TITLE_CONFIDENCE)]
+        family = plain(" · ".join(kept)) if kept else ""
     return status, family
 
 

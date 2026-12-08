@@ -242,3 +242,20 @@ def test_commons_agent_table_and_scored_bullets():
     assert len(leads) == 2
     assert leads[0].state == "active" and leads[0].text.startswith("L-1:")
     assert leads[1].state == "closed" and leads[1].date == "2026-12-08"
+
+
+def test_hypotheses_forager_prefixed_ids():
+    """Per-forager ledgers use forager-prefixed ids (H-F3-1) — the original
+    regex accepted them; the batch-format tolerance must not regress that."""
+    text = (
+        "## H-F3-1 · MED · L-2 presign method/path/query smuggling\n"
+        "- **Hypothesis**: presigned GET replayed as POST escapes the session scope.\n"
+        "\n"
+        "## H-F3-2 · HIGH · L-4 policy wildcard evaluation\n"
+        "- **Hypothesis**: condition keys are client-overridable.\n"
+    )
+    recs = {r.id: r for r in parse_hypotheses(text)}
+    assert set(recs) == {"H-F3-1", "H-F3-2"}
+    assert recs["H-F3-1"].family == "L-2 presign method/path/query smuggling"
+    assert recs["H-F3-1"].status == "proposed"
+    assert recs["H-F3-2"].text.startswith("condition keys are client-overridable")

@@ -179,6 +179,8 @@ class JournalLog(RichLog):
         self._sources: deque = deque(maxlen=self.max_lines)  # the original renderables
         self._last_width = 0
         self._rewrap_pending = False
+        self._needs_rewrap = False
+        self._rewrap_retries = 0
 
     def write(self, content, *args, **kwargs) -> "JournalLog":
         # Writes made before the size is known are deferred (and re-written by
@@ -187,21 +189,27 @@ class JournalLog(RichLog):
         super().write(content, *args, **kwargs)
         if len(self._deferred_renders) == before:
             self._sources.append(content)
+            # A write rendered at zero width (hidden tab, mid-layout) produces
+            # one-character strips — flag for repair at the next opportunity.
+            if self._size_known and not self.scrollable_content_region.width:
+                self._needs_rewrap = True
         return self
 
     def clear(self, *args, **kwargs) -> "JournalLog":
         self._sources.clear()
+        self._needs_rewrap = False
         return super().clear(*args, **kwargs)
 
     def on_show(self, event: Show) -> None:
         # Re-emerging from a hidden tab can leave lines wrapped at a stale width
         # (writes while hidden render at width 0), and the resize event that
         # follows may report the same width as before the hide — so re-wrap here.
+        self._needs_rewrap = True
         self._schedule_rewrap()
 
     def on_resize(self, event: Resize) -> None:
         super().on_resize(event)  # flushes deferred writes on the first size
-        if event.size.width and event.size.width != self._last_width:
+        if event.size.width and (event.size.width != self._last_width or self._needs_rewrap):
             self._last_width = event.size.width
             self._schedule_rewrap()
 
@@ -214,11 +222,19 @@ class JournalLog(RichLog):
     def _rewrap(self) -> None:
         self._rewrap_pending = False
         if not self.scrollable_content_region.width:
-            return  # hidden or not yet laid out: rendering here would wrap at width 1
+            # Hidden or not yet laid out: rendering here would wrap at width 1.
+            # Retry briefly — _needs_rewrap keeps the request alive for the next
+            # Show/Resize even after the retries run out.
+            self._rewrap_retries += 1
+            if self._rewrap_retries <= 25 and self._needs_rewrap and self._sources:
+                self.set_timer(0.08, self._rewrap)
+            return
+        self._rewrap_retries = 0
         sources = list(self._sources)
         super().clear()
         for renderable in sources:
             super().write(renderable)
+        self._needs_rewrap = False
 
 
 class PaneSplit(Static):

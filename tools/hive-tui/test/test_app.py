@@ -224,3 +224,27 @@ async def test_live_append_updates_dashboard(run_dir):
         await pilot.pause(0.3)
         assert app.query_one("#htable", DataTable).row_count == 6
         assert "F-7" in app.state.foragers
+
+
+async def test_journal_survives_repeated_hidden_writes():
+    """Stress the repair: several hide/write/show cycles while a live run keeps
+    writing. Every write that lands at zero width must be re-wrapped once the
+    Hive tab is visible again — no one-character strips may survive."""
+    app = HiveApp(replay=ReplaySource(demo.build(), speed=1), commons=None)
+    async with app.run_test(size=(140, 40)) as pilot:
+        await pilot.pause(0.4)
+        app.replay.paused = True
+        app._dirty = False
+        log = app.query_one("#log", JournalLog)
+        for cycle in range(4):
+            await pilot.press("3")  # leave the Hive tab
+            await pilot.pause(0.05)
+            log.write(Text(f"hidden-write-{cycle} " + "Y" * 120))  # lands at width 0
+            await pilot.pause(0.05)
+            await pilot.press("1")  # return
+            await pilot.pause(0.3)  # on_show + rewrap timers
+        await pilot.pause(0.3)
+        assert log.lines, "log must have content"
+        assert all(s.cell_length > 2 for s in log.lines), \
+            f"one-character strips survived: {[s.text[:20] for s in log.lines if s.cell_length <= 2][:5]}"
+        assert any("hidden-write-3" in s.text for s in log.lines)

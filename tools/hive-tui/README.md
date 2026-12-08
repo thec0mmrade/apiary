@@ -35,9 +35,13 @@ A run directory holds the working files from `templates/`. `hive` finds them by 
 | `hypothes*s*.md` / `ledger*.md` | `## H-… [status: …]` blocks and the batch-ledger table |
 | `evidence*.md` | entry **headers only** (`### E-… (H-… / target: … / ts)`), plus FLAG and `type: anomaly` markers. Request and response blocks are never read into the UI. |
 | `findings*.md` | `## F-… [status: …]` records, impact bar, attack class |
-| `events*.jsonl` | the optional structured stream, see [`templates/events.md`](../../templates/events.md) |
+| `events*.jsonl` | the structured stream, expected by default at project start (SKILL.md); see [`templates/events.md`](../../templates/events.md) |
 
-Fan-out runs can keep one subdirectory per forager (`foragers/F1/journal.md` …). The subdirectory name becomes the forager ID. Fenced code blocks are skipped, so template examples are never mistaken for data.
+The parsers are tolerant of agent drift, because agents don't copy templates verbatim: paraphrased journal headers (`# Research Journal — …`, `**Objective (impact hunt)**:`), project-prefixed hypothesis ids with title-carried statuses (`## HP-1 · HIGH · <family>`, PARKED/CLOSED/ANOMALY), plain `- Observable:` lines, orchestrator claims tables (`forager` / `budget sub-cap` columns), table-shaped commons files (avoid/leads as id/seed/status tables), and scored-bullet yields (`- <family>: HIGH (2 findings)`).
+
+The `events.jsonl` heartbeat is the most reliable source — it is schema'd, so prose-format drift doesn't touch it. The markdown files remain the record of truth; where the two disagree, markdown wins.
+
+Fan-out runs keep one subdirectory per forager (`foragers/F1/journal.md` …); the subdirectory attributes the file **only when its name is a forager id** (`F1`, `f-2` → `F-1`/`F-2`) — category subdirectories (`journal/`, `evidence/`) leave events un-attributed. Fenced code blocks are skipped, so template examples are never mistaken for data.
 
 The reducer is idempotent per ID, so the same fact can arrive from both markdown and JSONL and still count once. Live markdown edits re-parse only the changed file.
 

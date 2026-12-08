@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
-from ._md import DATE, bullets, norm, plain, sections, strip_fences, tables
+from ._md import DATE, _col, bullets, norm, plain, sections, strip_fences, tables
 from .claims import Claim, parse_claims
 
 STALE_DAYS = 183  # references/stigmergy.md: six months unworked → decayed
@@ -60,33 +60,54 @@ class CommonsTarget:
 def _traces(text: str) -> list[Trace]:
     out: list[Trace] = []
     for title, body in sections(strip_fences(text), 2):
-        for b in bullets(body):
+        bs = bullets(body)
+        for b in bs:
             out.append(Trace(title or "(top)", b))
+        if not bs:  # table-shaped sections: one trace per row, cells joined
+            for header, rows in tables(body):
+                for row in rows:
+                    cells = [plain(c) for c in row if plain(c)]
+                    if cells:
+                        out.append(Trace(title or "(top)", " · ".join(cells)))
     return out
+
+
+_YIELD_BULLET = re.compile(r"^(.+?):\s*\**\s*(HIGH|MED|LOW)\b\**(.*)$", re.I)
 
 
 def parse_yields(text: str) -> list[YieldRow]:
     rows_out: list[YieldRow] = []
-    for header, rows in tables(strip_fences(text)):
-        cols = [norm(h) for h in header]
-        if not cols or not any(k in cols[0] for k in ("family", "approach")):
-            continue
-        cross_i = next((i for i, c in enumerate(cols) if "crossing" in c), None)
-        res_i = 1 if len(cols) > 1 else None
-        notes_i = next((i for i, c in enumerate(cols) if c in ("notes", "directive")), len(cols) - 1)
-        for row in rows:
-            if not row or not row[0]:
+    for title, body in sections(strip_fences(text), 2):
+        # Table form: | family/approach | results | crossings | notes |
+        for header, rows in tables(body):
+            cols = [norm(h) for h in header]
+            if not cols or not any(k in cols[0] for k in ("family", "approach")):
                 continue
-            res = row[res_i] if res_i is not None and res_i < len(row) else ""
-            crossings = 0
-            if cross_i is not None and cross_i < len(row):
-                m = re.search(r"\d+", row[cross_i])
-                crossings = int(m.group()) if m else 0
-            elif not re.match(r"\s*\**0\b", res):
-                # No crossings column: count impact-class mentions (I1..I5) in the results cell.
-                crossings = len(re.findall(r"\bI[1-5]\b", res))
-            rows_out.append(YieldRow(plain(row[0]), plain(res), crossings,
-                                     plain(row[notes_i]) if notes_i < len(row) else ""))
+            cross_i = next((i for i, c in enumerate(cols) if "crossing" in c), None)
+            res_i = 1 if len(cols) > 1 else None
+            notes_i = next((i for i, c in enumerate(cols) if c in ("notes", "directive")), len(cols) - 1)
+            for row in rows:
+                if not row or not row[0]:
+                    continue
+                res = row[res_i] if res_i is not None and res_i < len(row) else ""
+                crossings = 0
+                if cross_i is not None and cross_i < len(row):
+                    m = re.search(r"\d+", row[cross_i])
+                    crossings = int(m.group()) if m else 0
+                elif not re.match(r"\s*\**0\b", res):
+                    # No crossings column: count impact-class mentions (I1..I5) in the results cell.
+                    crossings = len(re.findall(r"\bI[1-5]\b", res))
+                rows_out.append(YieldRow(plain(row[0]), plain(res), crossings,
+                                         plain(row[notes_i]) if notes_i < len(row) else ""))
+        # Bullet form: "- <family>: HIGH (2 findings)"
+        for b in bullets(body):
+            m = _YIELD_BULLET.match(plain(b))
+            if not m:
+                continue
+            tail = (m.group(3) or "").strip(" ()")
+            crossings = len(re.findall(r"\bI[1-5]\b", b))
+            rows_out.append(YieldRow(plain(m.group(1)), (m.group(2) + (" — " + tail if tail else "")),
+                                     crossings, title or ""))
     return rows_out
 
 
@@ -101,14 +122,50 @@ def _lead_state(group: str) -> str:
     return "active"
 
 
+def _lead_state_from(status_text: str, section: str) -> str:
+    """Status-cell first (open → active, parked/closed → closed), then section title."""
+    s = status_text.lower()
+    if "closed" in s or "parked" in s:
+        return "closed"
+    if "narrow" in s or "await" in s:
+        return "narrowed"
+    if "open" in s:
+        return "active"
+    return _lead_state(section)
+
+
 def parse_leads(text: str) -> list[Lead]:
     out: list[Lead] = []
     for title, body in sections(strip_fences(text), 2):
-        for b in bullets(body):
+        bs = bullets(body)
+        for b in bs:
             if b.strip("() ").lower() in ("none yet", "none"):
                 continue
             d = DATE.search(b[:40])
             out.append(Lead(b, title or "Active", _lead_state(title or "active"), d.group(1) if d else ""))
+        if bs:
+            continue
+        # Table form: | id | seed | origin | date | status |
+        for header, rows in tables(body):
+            cols = [norm(h) for h in header]
+            seed_i = _col(cols, "seed", "lead", "text")
+            if seed_i is None:
+                continue
+            id_i = _col(cols, "id")
+            date_i = _col(cols, "date")
+            status_i = _col(cols, "status")
+            for row in rows:
+                def cell(i: int | None) -> str:
+                    return plain(row[i]) if i is not None and i < len(row) else ""
+                seed = cell(seed_i)
+                if not seed or seed.lower() in ("none yet", "none"):
+                    continue
+                status = cell(status_i)
+                lid = cell(id_i)
+                dm = DATE.search(status) or DATE.search(seed)
+                out.append(Lead(f"{lid}: {seed}" if lid else seed, title or "Active",
+                                _lead_state_from(status, title or "active"),
+                                dm.group(1) if dm else ""))
     return out
 
 

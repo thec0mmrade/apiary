@@ -99,6 +99,17 @@ def bullets(body: str) -> list[str]:
     return items
 
 
+def _col(cols: list[str], *names: str) -> int | None:
+    """Tolerant table-column lookup: exact normalized name first, then prefix."""
+    for n in names:
+        if n in cols:
+            return cols.index(n)
+    for i, c in enumerate(cols):
+        if any(c.startswith(n) for n in names):
+            return i
+    return None
+
+
 def plain(s: str) -> str:
     """Strip common inline markdown (bold, code ticks, links) for display."""
     s = re.sub(r"\*\*(.+?)\*\*", r"\1", s)

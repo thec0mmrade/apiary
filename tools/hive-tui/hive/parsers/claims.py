@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass
 
 from . import norm_forager
-from ._md import norm, plain, strip_fences, tables
+from ._md import _col, norm, plain, strip_fences, tables
 
 
 @dataclass
@@ -19,29 +19,45 @@ class Claim:
     notes: str
 
 
+def _col(cols: list[str], *names: str) -> int | None:
+    """Tolerant column lookup: exact normalized name first, then prefix."""
+    for n in names:
+        if n in cols:
+            return cols.index(n)
+    for i, c in enumerate(cols):
+        if any(c.startswith(n) for n in names):
+            return i
+    return None
+
+
 def parse_claims(text: str) -> list[Claim]:
     out: list[Claim] = []
     for header, rows in tables(strip_fences(text)):
         cols = [norm(h) for h in header]
-        if "claimed by" not in cols:
+        # Template: "claimed by". Agent/organizer variant: "forager".
+        by_i = _col(cols, "claimed by", "forager")
+        if by_i is None:
             continue
-        idx = {c: i for i, c in enumerate(cols)}
+        lead_i = _col(cols, "lead")
+        status_i = _col(cols, "status")
+        budget_i = _col(cols, "budget")
+        at_i = _col(cols, "claimed at", "date")
+        notes_i = _col(cols, "notes")
 
-        def cell(row: list[str], name: str) -> str:
-            i = idx.get(name)
+        def cell(row: list[str], i: int | None) -> str:
             return plain(row[i]) if i is not None and i < len(row) else ""
 
         for row in rows:
-            who = cell(row, "claimed by")
+            who = cell(row, by_i)
             if not who:
                 continue
-            m = re.search(r"\d+", cell(row, "budget"))
+            m = re.search(r"\d+", cell(row, budget_i))
             out.append(Claim(
-                lead=cell(row, "lead"),
+                lead=cell(row, lead_i),
                 claimed_by=norm_forager(who) or who,
-                claimed_at=cell(row, "claimed at"),
-                status=cell(row, "status").lower() or "claimed",
+                claimed_at=cell(row, at_i),
+                status=cell(row, status_i).lower() or "claimed",
                 budget=int(m.group()) if m else 0,
-                notes=cell(row, "notes"),
+                notes=cell(row, notes_i),
             ))
     return out

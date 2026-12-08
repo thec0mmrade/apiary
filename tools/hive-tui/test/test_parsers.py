@@ -1,7 +1,7 @@
 from conftest import COMMONS, FIXTURE_RUN, TEMPLATES
 
 from hive.parsers.claims import parse_claims
-from hive.parsers.commons import load_commons, parse_yields
+from hive.parsers.commons import _traces, load_commons, parse_leads, parse_yields
 from hive.parsers.deposits import load_deposits
 from hive.parsers.evidence import parse_evidence
 from hive.parsers.journal import parse_journal
@@ -184,3 +184,61 @@ def test_findings_template_ids_still_parse():
     )
     recs = parse_findings(text)
     assert recs[0].id == "F-0001-001" and recs[0].bar == "I2" and recs[0].hyp == "H-0001-002"
+
+
+def test_claims_orchestrator_columns():
+    """Fan-out orchestrators write the lease table with 'forager' as the holder
+    column and 'budget sub-cap' — the template's 'claimed by' vocabulary must
+    not be the only accepted shape."""
+    text = (
+        "# CLAIMS — minio — fan-out round C (2026-12-08)\n"
+        "\n"
+        "| forager | lead(s) leased | surface family (disjoint) | status | budget sub-cap | brief |\n"
+        "|----|------|--------|--------|------|------|\n"
+        "| F-1 | L-9, L-10, L-8 + svcacct-fallback sweep | management plane | claimed | 45 | foragers/F-1/brief.md |\n"
+        "| F-2 | L-3, L-1 | console/web boundary | claimed | 45 | foragers/F-2/brief.md |\n"
+    )
+    claims = parse_claims(text)
+    assert [c.claimed_by for c in claims] == ["F-1", "F-2"]
+    assert all(c.status == "claimed" for c in claims)
+    assert claims[0].budget == 45 and claims[1].budget == 45
+    assert claims[0].lead.startswith("L-9, L-10")
+
+
+def test_commons_agent_table_and_scored_bullets():
+    avoid = _traces(
+        "# AVOID — minio — closed paths + kill reasons\n"
+        "\n"
+        "## Prior\n"
+        "\n"
+        "| id | path | status | kill reason | date |\n"
+        "|----|------|--------|-------------|------|\n"
+        "| A-1 | CVE-x: admin API env-var disclosure | fixed in < pinned | published/fixed | 2026-12-08 |\n"
+        "| A-5 | S3 data-plane enforcement is kind-consistent | closed | consistent enforcement | 2026-12-08 |\n"
+    )
+    assert any("A-1" in t.text and "CVE-x" in t.text for t in avoid)
+    assert any("A-5" in t.text for t in avoid)
+
+    yields = parse_yields(
+        "# YIELDS — minio\n"
+        "\n"
+        "## Yields recorded 2026-12-08\n"
+        "\n"
+        "- svcacct lifecycle seam: HIGH (2 findings)\n"
+        "- presign replay path: LOW (enforced)\n"
+    )
+    fams = {y.family: y for y in yields}
+    assert "svcacct lifecycle seam" in fams and "presign replay path" in fams
+    assert fams["svcacct lifecycle seam"].results.startswith("HIGH")
+
+    leads = parse_leads(
+        "# OPEN-LEADS — minio — dated unworked seeds\n"
+        "\n"
+        "| id | seed | origin | date | status |\n"
+        "|----|------|--------|------|--------|\n"
+        "| L-1 | Test narrower-session-policy replay | brief | 2026-12-08 | open |\n"
+        "| L-5 | mc admin user info oracle | FIND-2 sibling | 2026-12-08 | **CLOSED 2026-12-08**: resolved post-authz |"
+    )
+    assert len(leads) == 2
+    assert leads[0].state == "active" and leads[0].text.startswith("L-1:")
+    assert leads[1].state == "closed" and leads[1].date == "2026-12-08"

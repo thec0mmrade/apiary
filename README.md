@@ -53,6 +53,8 @@ cp -r apiary ~/.config/opencode/skills/
 
 The skill triggers on research-intent prompts ("find novel desync triggers", "hunt for exploitable bugs in X", "run a research cascade") and adapts to any stateful protocol or source-available target.
 
+**Keeping an installed copy up to date:** a clone doesn't track origin by itself. `tools/update-skill.sh` fast-forwards its clone safely (no-op when up to date, offline, or diverged) — wire it into a Claude Code `SessionStart` hook, an OpenCode prompt-hook plugin, or a timer; see [`tools/agent-update-hooks/`](tools/agent-update-hooks/).
+
 ## Usage example
 
 Once installed, start a research project with a concrete objective. For example:

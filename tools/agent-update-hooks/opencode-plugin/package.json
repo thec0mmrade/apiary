@@ -1,0 +1,10 @@
+{
+  "name": "apiary-opencode-skill-update",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "OpenCode server plugin: fast-forward the installed apiary skill clone before prompts resolve skills",
+  "dependencies": {
+    "@opencode/plugin": "latest"
+  }
+}

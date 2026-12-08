@@ -17,6 +17,8 @@ It is distilled from James Kettle's HTTP Terminator research ([*Can AI do novel 
 
 The fork's contribution — now merged back as the core of this repo — is a **cross-project pheromone commons**: every research run deposits typed, falsifiable traces (verified facts, closed paths with kill reasons, yield gradients, dated leads) that future sessions inherit, plus a fan-out protocol for parallel foragers. See [`references/stigmergy.md`](references/stigmergy.md) for the trace protocol; the experimental history is preserved in the [apiary-stigmergy fork](https://github.com/thec0mmrade/apiary-stigmergy).
 
+The bee framing — **apiary**, **foragers**, the **hive** dashboard, the pheromone field — is an homage to the insect-intelligence literature, above all Lars Chittka's *The Mind of a Bee* ([Princeton UP, 2022](https://press.princeton.edu/node/46231)).
+
 ## What's inside
 
 | Path | Purpose |
@@ -109,7 +111,8 @@ Self-contained interactive pages (open in a browser) and the formal model:
 
 This skill encodes authorization discipline as part of the methodology: verify bug-bounty/VDP/ownership scope before any live probing, rate-limit aggressively, early-exit on proven impact, minimize live-user impact, and restore any target configuration touched during testing. It is built for research against targets you are authorized to test.
 
-## Source
+## Source & inspiration
 
 - James Kettle, *Can AI do novel security research? Meet the HTTP Terminator* — https://portswigger.net/research/can-ai-do-novel-security-research
 - Reference implementation: https://github.com/portswigger/http-terminator
+- Lars Chittka, *The Mind of a Bee* (Princeton University Press, 2022) — the entomological grounding of the apiary metaphor: foragers, hive minds, and stigmergic fields — https://press.princeton.edu/node/46231

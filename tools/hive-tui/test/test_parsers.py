@@ -1,0 +1,76 @@
+from conftest import COMMONS, FIXTURE_RUN, TEMPLATES
+
+from hive.parsers.claims import parse_claims
+from hive.parsers.commons import load_commons, parse_yields
+from hive.parsers.deposits import load_deposits
+from hive.parsers.evidence import parse_evidence
+from hive.parsers.journal import parse_journal
+from hive.parsers.ledger import parse_findings, parse_hypotheses
+
+
+def read(p):
+    return p.read_text(encoding="utf-8")
+
+
+def test_real_memcached_claims():
+    claims = parse_claims(read(COMMONS / "memcached" / "claims.md"))
+    assert [c.claimed_by for c in claims] == ["F-1", "F-2", "F-3"]
+    assert all(c.status == "resolved" and c.budget == 150 for c in claims)
+
+
+def test_real_deposits_typed_sections():
+    deps = {d.id: d for d in load_deposits(COMMONS / "_deposits")}
+    f1 = deps["F-1"]
+    for kind in ("avoid", "known-behaviors", "yields", "open-leads", "claims-update"):
+        assert f1.count(kind) > 0, kind
+    assert f1.final_status == "resolved"
+    # F3 writes claims-update as a table, not bullets.
+    assert deps["F-3"].final_status == "resolved"
+
+
+def test_real_commons_targets():
+    targets = {t.name: t for t in load_commons(COMMONS)}
+    assert {"memcached", "redis", "nats", "http-desync", "generic"} <= set(targets)
+    mc = targets["memcached"]
+    assert mc.known and mc.avoid and mc.yields and mc.leads and len(mc.claims) == 3
+    assert any(y.crossings > 0 for y in mc.yields)
+    assert {l.state for l in mc.leads} >= {"active", "closed"}
+
+
+def test_yields_without_crossings_column_counts_impact_classes():
+    text = "| Fragment family | Results | Notes |\n|---|---|---|\n| a | F-1 bar-crossing (I5) | n |\n| b | 0 crossings | n |\n"
+    rows = parse_yields(text)
+    assert [r.crossings for r in rows] == [1, 0]
+
+
+def test_templates_examples_are_not_parsed_as_data():
+    # Template examples live in fenced blocks; they must not show up as live entries.
+    assert parse_hypotheses(read(TEMPLATES / "hypothesis.md")) == []
+    assert parse_findings(read(TEMPLATES / "finding.md")) == []
+    assert parse_evidence(read(TEMPLATES / "evidence-log.md")) == []
+    assert parse_claims(read(TEMPLATES / "claims.md")) == []
+
+
+def test_fixture_hypotheses_blocks_and_table():
+    hyps = {h.id: h for h in parse_hypotheses(read(FIXTURE_RUN / "hypotheses.md"))}
+    assert set(hyps) == {"H-0001-001", "H-0001-002", "H-0001-003"}
+    h1 = hyps["H-0001-001"]
+    assert h1.status == "failed" and h1.bar == "I5" and h1.family == "fixture parsing"
+    assert h1.evidence == ["E-000001", "E-000002"]
+    assert hyps["H-0001-003"].status == "proposed"
+
+
+def test_fixture_evidence_headers_only():
+    entries = parse_evidence(read(FIXTURE_RUN / "evidence-log.md"))
+    assert [e.eid for e in entries] == ["E-000001", "E-000002", "E-000003"]
+    assert entries[2].flagged and entries[2].anomaly == "varying-status-on-repeat"
+    assert entries[0].hyp == "H-0001-001" and entries[0].target == "fixture-lab"
+    assert entries[0].ts.isoformat().startswith("2026-12-07T14:00:01")
+
+
+def test_fixture_journal_and_findings():
+    j = parse_journal(read(FIXTURE_RUN / "journal.md"))
+    assert j.title == "Fixture lab hunt" and j.hunt == "impact" and j.phase == "evaluation"
+    assert j.anomalies[0][0] == "A-0001"
+    f = parse_findings(read(FIXTURE_RUN / "findings.md"))
+    assert len(f) == 1 and f[0].bar == "I5" and f[0].hyp == "H-0001-002"

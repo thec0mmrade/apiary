@@ -76,6 +76,7 @@ Stigmergy's native concurrency: many foragers, one field, no coordinator messagi
 5. **Merge**: a merger (human, or a fresh reconciler session) folds deposits into the commons with the **evidence-first rule**: contradictory observations are re-verified or downgraded to `contested` — never last-writer-wins. Duplicate observations reinforce (yield +1). **The merger verifies deposit locations before folding** (deposits found outside the repo are relocated and the path defect recorded).
 6. **Budget envelope**: the envelope caps the sum; each forager's harness enforces its own sub-cap. A forager that exhausts early deposits and stops (early-exit rules apply per forager).
 7. **Rediscovery guard**: every forager consumes `avoid.md` + `known-behaviors.md` as inherited rule-outs — fan-out multiplies foragers, not rediscovery.
+8. **Event stream (optional)**: each forager may append `events-<forager-id>.jsonl` in its own run directory (`templates/events.md`), mirroring its journal and claim transitions, so the fan-out can be monitored live. It is never a deposit and never merged into the commons.
 
 ### Forager brief template
 See `templates/forager-brief.md`.

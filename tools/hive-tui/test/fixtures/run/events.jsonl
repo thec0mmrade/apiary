@@ -1,0 +1,2 @@
+{"ts":"2026-12-07T14:00:00Z","run":"fixture","forager":null,"type":"run.start","objective":"Impact hunt against a fixture lab service","hunt":"impact","target":"fixture-lab","budget":50}
+{"ts":"2026-12-07T14:00:06Z","forager":null,"type":"budget","used":3,"max":50}

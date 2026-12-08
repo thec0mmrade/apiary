@@ -27,15 +27,27 @@ class Journal:
 def parse_journal(text: str) -> Journal:
     text = strip_fences(text)
     j = Journal()
-    m = re.search(r"^#\s+Journal:\s*(.+)$", text, re.MULTILINE)
+    m = re.search(r"^#\s+(?:Research\s+)?Journal\b[\s—:–-]*([^\n]+)$", text, re.MULTILINE)
     if m:
         j.title = m.group(1).strip()
     f = field_lines(text)
-    j.objective = plain(f.get("objective", ""))
-    j.authorization = plain(f.get("authorization", ""))
-    j.primitive = plain(f.get("evaluation primitive", ""))
-    hunt = (f.get("hunt", "") or f.get("hunt type", "") or j.objective).lower()
-    j.hunt = "impact" if "impact" in hunt else "novelty" if "novelty" in hunt else ""
+
+    def _field(*names: str) -> str:
+        """Field lookup by normalized key, tolerating paraphrases
+        ("objective (impact hunt)" → matches "objective")."""
+        for n in names:
+            if n in f:
+                return f[n]
+        for k, v in f.items():
+            if any(k.startswith(n) for n in names):
+                return v
+        return ""
+
+    j.objective = plain(_field("objective"))
+    j.authorization = plain(_field("authorization"))
+    j.primitive = plain(_field("evaluation primitive"))
+    blob = " ".join(f.keys()).lower() + " " + (_field("hunt", "hunt type") or j.objective).lower()
+    j.hunt = "impact" if "impact" in blob else "novelty" if "novelty" in blob else ""
     phase = f.get("phase", "").lower()
     for title, body in sections(text, 2):
         t = norm(title)

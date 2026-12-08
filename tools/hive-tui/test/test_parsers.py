@@ -113,3 +113,29 @@ def test_journal_template_shaped_header_still_parses():
     assert j.objective == "find novel desync triggers"
     assert j.hunt == "novelty"
     assert j.phase == "evaluation"
+
+
+def test_forager_attribution_category_vs_forager_dirs():
+    """Category subdirectories (journal/, evidence/) must not become phantom
+    foragers; only subdirectories naming one (F1, f-2) attribute the file."""
+    from pathlib import Path
+    from hive.snapshot import events_for_file, forager_for
+
+    root = Path("/tmp/fake-run")
+    assert forager_for(root / "journal.md", root) is None
+    assert forager_for(root / "journal" / "journal.md", root) is None  # category dir
+    assert forager_for(root / "evidence" / "evidence-log.md", root) is None
+    assert forager_for(root / "foragers" / "F1" / "journal.md", root) == "F-1"
+    assert forager_for(root / "foragers" / "f2" / "evidence-log.md", root) == "F-2"
+
+    text = "# Journal: MinIO Multi-Principal Machinery\n- **Objective (impact hunt)**: find I1/I2/I5\n"
+    evs = events_for_file(root / "journal" / "journal.md", root)
+    # write through the real code path with a real file
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        (Path(td) / "journal").mkdir()
+        p = Path(td) / "journal" / "journal.md"
+        p.write_text(text, encoding="utf-8")
+        evs = events_for_file(p, Path(td))
+    assert evs and evs[0].type == "run.start" and evs[0].forager is None
+    assert evs[0].get("objective", "").startswith("find I1/I2/I5")

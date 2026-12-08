@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .events import EPOCH, Event, read_events
-from .parsers import norm_forager
+from .parsers import forager_id, norm_forager
 from .parsers.claims import parse_claims
 from .parsers.deposits import parse_deposit
 from .parsers.evidence import parse_evidence
@@ -50,7 +50,9 @@ def forager_for(path: Path, root: Path) -> str | None:
         return None
     if len(rel.parts) <= 1:
         return None
-    return norm_forager(rel.parts[-2])
+    # Only a subdirectory that *names a forager* (F1, f-2 …) attributes the
+    # file: category subdirectories (journal/, evidence/ …) don't.
+    return forager_id(rel.parts[-2])
 
 
 def discover(root: Path) -> list[Path]:

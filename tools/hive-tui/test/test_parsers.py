@@ -139,3 +139,48 @@ def test_forager_attribution_category_vs_forager_dirs():
         evs = events_for_file(p, Path(td))
     assert evs and evs[0].type == "run.start" and evs[0].forager is None
     assert evs[0].get("objective", "").startswith("find I1/I2/I5")
+
+
+def test_hypotheses_agent_batch_format():
+    """Agent batch ledgers: '## HP-1 · HIGH · <family>' with PARKED/CLOSED/ANOMALY
+    status words in the title and plain '- Observable:' lines."""
+    text = (
+        "# Hypothesis Ledger — MinIO Multi-Principal Machinery (batch 1)\n"
+        "\n"
+        "Impact hunt bars: I1 authz breach · I2 disclosure · I5 cross-principal integrity.\n"
+        "\n"
+        "## HP-1 · HIGH · Credential-kind differential matrix (S3 API)\n"
+        "- **Hypothesis**: enforcement differs by credential kind (user / svcacct / STS-temp).\n"
+        "- Observable: access-matrix rows for same identity differ across kinds.\n"
+        "- Probes: ~25 (M1).\n"
+        "\n"
+        "## HP-6 · PARKED (design boundary) · Temp-to-perm credential minting\n"
+        "- **Hypothesis**: unrestricted STS cred can mint a permanent svcacct for its parent.\n"
+        "\n"
+        "## HP-4 · CLOSED by code · Post-policy session-policy enforcement\n"
+        "- **Hypothesis**: session policy enforced in PutBucketHandler IAM eval.\n"
+        "\n"
+        "## HP-8 · ANOMALY (below bar) · ?Action= anonymous downgrade\n"
+        "- **Hypothesis**: Action query param classifies as STS, signature never verified.\n"
+    )
+    recs = {r.id: r for r in parse_hypotheses(text)}
+    assert set(recs) == {"HP-1", "HP-6", "HP-4", "HP-8"}
+    assert recs["HP-1"].status == "proposed"
+    assert recs["HP-1"].family == "Credential-kind differential matrix (S3 API)"
+    assert recs["HP-1"].text.startswith("enforcement differs by credential kind")
+    assert recs["HP-1"].observable == "access-matrix rows for same identity differ across kinds."
+    assert recs["HP-6"].status == "parked"
+    assert recs["HP-6"].family == "Temp-to-perm credential minting"
+    assert recs["HP-4"].status == "parked"
+    assert recs["HP-8"].status == "anomaly"
+
+
+def test_findings_template_ids_still_parse():
+    text = (
+        "## F-0001-001 [status: impact-proven]\n"
+        "- **Impact bar**: I2\n"
+        "- **Attack class**: disclosure\n"
+        "- **Hypothesis**: H-0001-002\n"
+    )
+    recs = parse_findings(text)
+    assert recs[0].id == "F-0001-001" and recs[0].bar == "I2" and recs[0].hyp == "H-0001-002"

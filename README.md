@@ -40,7 +40,7 @@ After seeding, the commons was exercised in a controlled comparison and two full
 | `references/formalized.md` | The methodology formalized as a decaying, multi-agent Boltzmann-exploration bandit over attack-surface seams (reinforcement/decay dynamics, the cascade as a supercritical branching process, fan-out as superposition over a partition) |
 | `references/stigmergy.md` | **Fork addition**: the trace protocol — marks, aversion marks, gradients, landmarks; deposition/consumption protocols; reinforcement, decay, and the media-separation anti-contamination rule |
 | `commons/` | **Fork addition**: the pheromone field itself — `redis/`, `memcached/`, `http-desync/`, `generic/`, each with `known-behaviors.md`, `avoid.md`, `yields.md`, `open-leads.md`, seeded from the validation campaign |
-| `templates/` | Hypothesis records (with attack-scenario tables), evidence logs, findings, research journal, **forager briefs + claims ledgers (fan-out)** |
+| `templates/` | Hypothesis records (with attack-scenario tables), evidence logs, findings, research journal, **forager briefs + claims ledgers (fan-out)**, optional `events.jsonl` run heartbeat |
 
 ## Install
 
@@ -104,6 +104,8 @@ Self-contained interactive pages (open in a browser) and the formal model live u
 | [`docs/stigmergy-engine.html`](docs/stigmergy-engine.html) | Animated walk through the loop and commons deposits |
 | [`docs/memcached-campaign.html`](docs/memcached-campaign.html) | The memcached 1.6.46 campaign, findings → upstream issues |
 | [`docs/redis-campaign.html`](docs/redis-campaign.html) | The Redis 8.12.1 campaign writeup |
+
+To watch a run live in the terminal (or replay one), see the [`tools/hive-tui/`](tools/hive-tui/) dashboard: `python -m hive --demo` for a synthetic fan-out replay, `python -m hive <run-dir>` to follow a real run.
 
 ## Ethics
 

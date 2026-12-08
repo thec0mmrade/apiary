@@ -51,7 +51,7 @@ When starting any research project, define these four things **in this order**:
 ### Start of a project
 1. State the objective; get user confirmation.
 2. Design the evaluation primitive with the user. Answer: *what observable would prove a hypothesis true, with zero assumptions about what the result "should" look like?* If you cannot design an automatable, expectation-free observable, tell the user — the topic may be unsuitable for this methodology.
-3. Stand up the journal and templates.
+3. Stand up the journal and templates. Optionally also start an `events.jsonl` heartbeat (`templates/events.md`: IDs, statuses and counts only) so the run can be watched live and replayed.
 4. Assemble the inspiration corpus and fragment it.
 5. Begin ideation → evaluation batches (see phase references).
 

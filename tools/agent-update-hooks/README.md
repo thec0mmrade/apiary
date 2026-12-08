@@ -2,15 +2,16 @@
 
 The skill is consumed by copying or symlinking a clone of this repo into an
 agent's skill directory. A clone does not track `origin` by itself, so
-installs go stale until something updates them. `tools/update-skill.sh` is a
-safe, idempotent updater: it fast-forwards its own clone from `origin/main`
-and is a no-op when already up to date, offline, or diverged (it never
-force-updates local work).
+installs go stale until something updates them. `tools/update-skill.py` is a
+safe, idempotent updater (pure Python — Linux, macOS, and Windows): it
+fast-forwards its own clone from `origin/main` and is a no-op when already up
+to date, offline, or diverged (it never force-updates local work). Requires
+`git` on PATH; suppresses credential prompts so it can never hang a hook.
 
 Run it from any clone, by hand or on a schedule:
 
 ```sh
-tools/update-skill.sh
+python tools/update-skill.py
 ```
 
 ## Agent hooks (check before each run)
@@ -25,7 +26,7 @@ tools/update-skill.sh
         "matcher": "startup|resume",
         "hooks": [
           { "type": "command",
-            "command": "timeout 10 <path-to-clone>/tools/update-skill.sh",
+            "command": "python <path-to-clone>/tools/update-skill.py",
             "timeout": 15 }
         ]
       }
@@ -45,6 +46,6 @@ admission, *before* skill resolution (throttled to one check per 10 minutes):
    `"plugins": ["<path-to-clone>/tools/agent-update-hooks/opencode-plugin"]`.
    When it points at the clone's own copy, the hook updates with the repo.
 
-**Any agent / belt-and-braces** — a cron or systemd user timer running
-`<path-to-clone>/tools/update-skill.sh` hourly keeps every checkout fresh
-regardless of hook support.
+**Any agent / belt-and-braces** — a cron, systemd user timer, or Windows
+Task Scheduler job running `python <path-to-clone>/tools/update-skill.py`
+hourly keeps every checkout fresh regardless of hook support.

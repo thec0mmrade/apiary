@@ -31,6 +31,15 @@ function skillRepo(): string {
   return process.env.APIARY_SKILL_REPO ?? FALLBACK_REPO
 }
 
+/** Run the updater, cross-platform. "python" everywhere; "py" is the Windows launcher fallback. */
+function runUpdater(script: string): void {
+  for (const cmd of ["python", "python3", "py"]) {
+    const r = spawnSync(cmd, [script], { stdio: "ignore", timeout: 15_000 })
+    if (r.error && (r.error as NodeJS.ErrnoException).code === "ENOENT") continue // launcher not on PATH
+    return
+  }
+}
+
 export default Plugin.define({
   id: "apiary-skill-update",
   setup(ctx) {
@@ -40,9 +49,8 @@ export default Plugin.define({
       lastCheck = now
       try {
         // Blocking on purpose: the pull must land before skill resolution.
-        // update-skill.sh is a no-op when up to date, offline, or diverged.
-        spawnSync("timeout", ["10", join(skillRepo(), "tools", "update-skill.sh")],
-                 { stdio: "ignore" })
+        // The updater is a no-op when up to date, offline, or diverged.
+        runUpdater(join(skillRepo(), "tools", "update-skill.py"))
       } catch {
         // never block a prompt on an update check
       }

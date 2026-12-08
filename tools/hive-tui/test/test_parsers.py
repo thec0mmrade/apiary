@@ -74,3 +74,42 @@ def test_fixture_journal_and_findings():
     assert j.anomalies[0][0] == "A-0001"
     f = parse_findings(read(FIXTURE_RUN / "findings.md"))
     assert len(f) == 1 and f[0].bar == "I5" and f[0].hyp == "H-0001-002"
+
+
+def test_journal_agent_shaped_header():
+    """Agents paraphrase the template: h1 'Research Journal — X', keys with
+    parentheticals. The parser must still extract objective, hunt and title."""
+    text = (
+        "# Research Journal — MinIO Multi-Principal Machinery\n"
+        "\n"
+        "## Session metadata\n"
+        "\n"
+        "- **Date started**: 2026-12-08\n"
+        "- **Objective (impact hunt)**: Find and demonstrate authorization-breach\n"
+        "  (I1), disclosure (I2), or cross-principal integrity (I5) results in\n"
+        "  MinIO's multi-principal machinery.\n"
+        "- **Probe budget**: ~120 evaluation probes.\n"
+        "\n"
+        "## Target pin\n"
+        "\n"
+        "- **Pinned release tag**: `RELEASE.2025-10-15T17-29-55Z`\n"
+    )
+    j = parse_journal(text)
+    assert j.title == "MinIO Multi-Principal Machinery"
+    assert j.objective.startswith("Find and demonstrate authorization-breach")
+    assert j.hunt == "impact"  # from the key, even though the value omits it
+    assert j.phase == ""
+
+
+def test_journal_template_shaped_header_still_parses():
+    text = (
+        "# Journal: demo run\n"
+        "- **Objective**: find novel desync triggers\n"
+        "- **Hunt**: novelty\n"
+        "- **Phase**: evaluation\n"
+    )
+    j = parse_journal(text)
+    assert j.title == "demo run"
+    assert j.objective == "find novel desync triggers"
+    assert j.hunt == "novelty"
+    assert j.phase == "evaluation"

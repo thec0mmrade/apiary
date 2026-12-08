@@ -72,7 +72,9 @@ def _traces(text: str) -> list[Trace]:
     return out
 
 
-_YIELD_BULLET = re.compile(r"^(.+?):\s*\**\s*(HIGH|MED|LOW)\b\**(.*)$", re.I)
+# "- <family>: HIGH (2 findings)" — qualifiers tolerated: "VERY HIGH",
+# "MEDIUM", "LOW-MED" ... (a live run's top seam was "VERY HIGH").
+_YIELD_BULLET = re.compile(r"^(.+?):\s*\**\s*((?:VERY\s+)?HIGH|MED(?:IUM)?|LOW(?:\s*-?\s*MED)?)\b\**(.*)$", re.I)
 
 
 def parse_yields(text: str) -> list[YieldRow]:

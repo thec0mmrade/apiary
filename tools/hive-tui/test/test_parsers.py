@@ -6,6 +6,7 @@ from hive.parsers.deposits import load_deposits
 from hive.parsers.evidence import parse_evidence
 from hive.parsers.journal import parse_journal
 from hive.parsers.ledger import parse_findings, parse_hypotheses
+from hive.snapshot import deposit_events
 
 
 def read(p):
@@ -259,3 +260,100 @@ def test_hypotheses_forager_prefixed_ids():
     assert recs["H-F3-1"].family == "L-2 presign method/path/query smuggling"
     assert recs["H-F3-1"].status == "proposed"
     assert recs["H-F3-2"].text.startswith("condition keys are client-overridable")
+
+
+def test_findings_reject_section_headings_accept_both_conventions():
+    """Live drift: agents write FIND-*; the template says F-NNNN. Section
+    headings ('Duplicate-observation reinforcement', 'L-13 shape ...',
+    'Below-bar / boundary notes', 'Round-C closes', hypothesis-closure
+    'H-F3-1 ... CLOSED') are not findings and must not become records."""
+    text = (
+        "## FIND-4 · I5 · RevokeTokens parent-fallback destroys the parent's STS fleet\n"
+        "- **Hypothesis**: H-F1-2\n"
+        "\n"
+        "## FIND-F2-D1 · I1 · user-policy condition keys are client-overridable (L-19 → H-F2-6)\n"
+        "- **Hypothesis**: session-restricted keys.\n"
+        "\n"
+        "## F-0001-001  [status: impact-proven]\n"
+        "- **Impact bar**: I2\n"
+        "- **Hypothesis**: H-0001-002\n"
+        "\n"
+        "## FIND-F2-D4 · L-21 REFUTED (protective) — s3:signatureAge ordering is correct (H-F2-8)\n"
+        "- **Hypothesis**: client-computed age.\n"
+        "\n"
+        "## Duplicate-observation reinforcement (merge rule applied)\n"
+        "body\n"
+        "## L-13 shape on the LDAP family (by-design confirm; secondary)\n"
+        "body\n"
+        "## Below-bar / boundary notes (recorded, not filed)\n"
+        "body\n"
+        "## Round-C closes without finding (kill reasons)\n"
+        "body\n"
+        "## H-F3-1 · L-13 family self-widening — CLOSED, allowed-by-design boundary (below bar)\n"
+        "body\n"
+    )
+    recs = {f.id: f for f in parse_findings(text)}
+    assert set(recs) == {"FIND-4", "FIND-F2-D1", "F-0001-001", "FIND-F2-D4"}
+    assert recs["FIND-4"].bar == "I5"  # bar lives in the heading, not a body field
+    assert recs["FIND-F2-D1"].bar == "I1" and recs["FIND-F2-D1"].hyp == "H-F2-6"
+    assert recs["FIND-F2-D4"].status == "refuted" and recs["FIND-F2-D4"].hyp == "H-F2-8"
+
+
+def test_hypotheses_reject_forager_and_section_headings():
+    """Batch-4 section headings ('## F-1 (federated enumeration)',
+    '## Round-D ...') must not become hypotheses; hypothesis ids are
+    H-prefixed (H-0007-003, HP-1, HB-2, H-F3-1, H-D0-4)."""
+    text = (
+        "## F-1 (federated enumeration/revocation)\n"
+        "(pending — assembled at merge)\n"
+        "\n"
+        "## Round-D setup (orchestrator)\n"
+        "(pending)\n"
+        "\n"
+        "## HP-1 · HIGH · svcacct-family-ops\n"
+        "- **Hypothesis**: sibling svcaccts enumerable.\n"
+        "\n"
+        "## H-D0-4 [status: confirmed]\n"
+        "- **Hypothesis**: baseline sanity row.\n"
+    )
+    recs = {h.id: h for h in parse_hypotheses(text)}
+    assert set(recs) == {"HP-1", "H-D0-4"}
+
+
+def test_yields_qualified_scores_and_crossings():
+    """A live run's highest-yield seam was scored 'VERY HIGH' — dropped by the
+    old regex, which also fed the '0✶' crossings count."""
+    yields = parse_yields(
+        "# YIELDS — minio\n"
+        "\n"
+        "## Yields recorded 2026-12-08 (round C, fan-out)\n"
+        "\n"
+        "- parentage-fallback family (ParentUser standing in for authz): VERY HIGH — two I5-class"
+        " destructive forms and three I2 disclosure forms\n"
+        "- DenyOnly self-check shape: HIGH — FIND-5 (implied-policy enumeration)\n"
+        "- console boundary: LOW-MED for findings (5 closes)\n"
+    )
+    fams = {y.family: y for y in yields}
+    assert "parentage-fallback family (ParentUser standing in for authz)" in fams
+    assert fams["parentage-fallback family (ParentUser standing in for authz)"].results.startswith("VERY HIGH")
+    assert fams["parentage-fallback family (ParentUser standing in for authz)"].crossings == 2
+    assert fams["DenyOnly self-check shape"].crossings == 0  # no I-token named
+    assert fams["console boundary"].results.startswith("LOW-MED")
+
+
+def test_deposit_events_target_hint_names_nonbuiltin_targets():
+    """The hardcoded builtin list missed minio — every deposit grouped under a
+    blank target. The commons directory's target name wins."""
+    from pathlib import Path
+    p = Path("/tmp/opencode/dep-test-minio.md")
+    p.write_text(
+        "# DEPOSIT — minio — round C\n\n"
+        "## Known-behaviors\n\n"
+        "- KB-12: empty-user family enumeration\n",
+        encoding="utf-8")
+    evs = deposit_events(p, "minio")
+    deps = [e for e in evs if e.type == "deposit"]
+    assert deps and all(e.get("target") == "minio" for e in deps)
+    evs2 = deposit_events(p)  # no hint: falls back to the builtin regex (no match → '')
+    deps2 = [e for e in evs2 if e.type == "deposit"]
+    assert deps2 and all(e.get("target") == "" for e in deps2)

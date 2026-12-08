@@ -130,15 +130,15 @@ def events_for_file(path: Path, root: Path) -> list[Event]:
     return out
 
 
-def deposit_events(path: Path) -> list[Event]:
+def deposit_events(path: Path, target_hint: str = "") -> list[Event]:
     """A forager deposit file → deposit events (one per trace) + its final claim status."""
     dep = parse_deposit(path.read_text(encoding="utf-8", errors="replace"), path.stem)
     ts = _mtime(path)
     out: list[Event] = []
-    target = ""
     m = re.search(r"\b(memcached|redis|nats|http|generic)\b", dep.title, re.I)
-    if m:
-        target = m.group(1).lower()
+    # The commons directory names the target (minio, …) — not every target is a
+    # builtin the title regex knows, so the caller's hint wins when present.
+    target = (target_hint or (m.group(1).lower() if m else "")).lower()
     for kind, items in dep.sections.items():
         if kind == "claims-update":
             continue
@@ -185,7 +185,7 @@ def load_run(root: Path, commons: Path | None = None, target: str | None = None,
         if dep_dir.is_dir():
             for p in sorted(dep_dir.glob("*.md")):
                 if target.lower() in p.read_text(encoding="utf-8", errors="replace")[:400].lower():
-                    events.extend(deposit_events(p))
+                    events.extend(deposit_events(p, target))
     events.sort(key=lambda e: e.ts)
     if events and not any(e.type == "phase" for e in events):
         last = events[-1].ts

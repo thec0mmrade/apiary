@@ -49,3 +49,12 @@ admission, *before* skill resolution (throttled to one check per 10 minutes):
 **Any agent / belt-and-braces** — a cron, systemd user timer, or Windows
 Task Scheduler job running `python <path-to-clone>/tools/update-skill.py`
 hourly keeps every checkout fresh regardless of hook support.
+
+## Windows verification
+
+The updater was exercised on a real Windows 10 environment (Windows Python
+3.12 embeddable + Git for Windows 2.56, in a KVM-accelerated VM): a clone
+pinned behind `origin/main` fast-forwarded, a second run was a no-op, and a
+diverged clone (local commits) was left untouched. Requirements: `git` and
+`python` on `PATH`. Set `APIARY_UPDATE_DEBUG=1` to print the reason for any
+no-op (offline, diverged, etc.) to stderr.

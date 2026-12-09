@@ -113,8 +113,12 @@ not as novelty findings).
      "<RUN_DIR>" --commons "<RUN_DIR>/commons" --target <TARGET_LOWER>
    ```
    where <hive-tui-venv-python> is the installed skill clone's
-   tools/hive-tui/.venv/bin/python (Windows alternative: watch-tui.ps1 with
-   .venv\Scripts\python.exe).
+   tools/hive-tui/.venv/bin/python. Also write the Windows sibling
+   <RUN_DIR>/watch-tui.ps1 (same args; PowerShell invocation):
+   ```powershell
+   & "<hive-tui-venv>\Scripts\python.exe" -m hive `
+     "<RUN_DIR>" --commons "<RUN_DIR>\commons" --target <TARGET_LOWER>
+   ```
 6. Per forager: hypotheses ledger in foragers/F-n/hypotheses.md BEFORE probing
    (who / from where / gain / preconditions / kill reasons); findings in
    foragers/F-n/findings.md (FIND- ids, bar in the heading, novelty statement

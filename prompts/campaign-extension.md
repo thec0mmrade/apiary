@@ -110,14 +110,18 @@ mandatory.
 7. Round report: findings with full discovery chains, anomalies, kill
    reasons, UPDATED cleanup ledger (this round's changes on top of the
    standing one), disclosure status (nothing is disclosed without the user's
-   explicit decision). Also refresh <RUN_DIR>/watch-tui.sh if any path the
-   TUI needs changed this round (new commons target, moved run dir) and print
-   the watch command in your reply — the user monitors the run live with the
-   hive TUI:
+   explicit decision). Also refresh <RUN_DIR>/watch-tui.sh and
+   <RUN_DIR>/watch-tui.ps1 if any path the TUI needs changed this round (new
+   commons target, moved run dir) and print the watch command in your reply —
+   the user monitors the run live with the hive TUI. Both siblings:
    ```sh
    #!/bin/sh
    exec "<hive-tui-venv-python>" -m hive \
      "<RUN_DIR>" --commons "<RUN_DIR>/commons" --target <TARGET_LOWER>
+   ```
+   ```powershell
+   & "<hive-tui-venv>\Scripts\python.exe" -m hive `
+     "<RUN_DIR>" --commons "<RUN_DIR>\commons" --target <TARGET_LOWER>
    ```
 
 ## Discipline reminders (fixed)

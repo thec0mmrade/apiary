@@ -120,8 +120,13 @@ exec "<hive-tui-venv-python>" -m hive \
 ```
 
 where <hive-tui-venv-python> is the installed skill clone's
-tools/hive-tui/.venv/bin/python (Windows alternative: watch-tui.ps1 with
-.venv\Scripts\python.exe).
+tools/hive-tui/.venv/bin/python. Also write the Windows sibling
+<RUN_DIR>/watch-tui.ps1 (same args; PowerShell invocation):
+
+```powershell
+& "<hive-tui-venv>\Scripts\python.exe" -m hive `
+  "<RUN_DIR>" --commons "<RUN_DIR>\commons" --target <TARGET_LOWER>
+```
 
 ## Wrap-up
 

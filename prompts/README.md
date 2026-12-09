@@ -21,8 +21,9 @@ copies (instances) live in `instances/`.
   `prompts/instances/<target>-<task>-<date>.md` for filled copies.
 - **Watch command**: every run-launching template instructs the orchestrator
   to emit the hive-TUI watch command at launch — printed in chat *and* written
-  as an executable `<RUN_DIR>/watch-tui.sh` (Windows: `watch-tui.ps1`), so the
-  user runs one path instead of copying a command out of a transcript.
+  as executable scripts in the run dir, **both platform siblings**:
+  `<RUN_DIR>/watch-tui.sh` and `<RUN_DIR>/watch-tui.ps1`, so the user runs one
+  path on any OS instead of copying a command out of a transcript.
 
 ## Index
 

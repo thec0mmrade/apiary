@@ -93,10 +93,17 @@ def parse_line(line: str, forager: str | None = None) -> Event | None:
 
 
 def forager_from_filename(path: Path) -> str | None:
-    """``events-F-1.jsonl`` → ``F-1``; ``events.jsonl`` → None."""
+    """``events-F-1.jsonl`` → ``F-1``; ``events.jsonl`` → None.
+
+    The stem suffix is normalized (``F1`` → ``F-1``): foragers that omit the
+    ``forager`` field inside their lines are attributed by filename, and the
+    raw stem must not fork the forager's identity (observed live: claims said
+    ``F-1`` while ``events-F1.jsonl`` attributed to ``F1`` — two bees, a
+    split budget, an inflated envelope)."""
     stem = path.stem
     if stem.startswith("events-") and len(stem) > len("events-"):
-        return stem[len("events-"):]
+        from .parsers import norm_forager  # deferred: parsers import events
+        return norm_forager(stem[len("events-"):])
     return None
 
 

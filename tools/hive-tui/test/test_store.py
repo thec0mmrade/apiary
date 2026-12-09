@@ -178,3 +178,67 @@ def test_finding_empty_fields_do_not_clobber():
                ev("finding", id="FIND-2", bar="", hyp="", **{"class": ""})])
     f = st.findings["FIND-2"]
     assert f.bar == "I2" and f.hyp == "HP-5" and f.cls == "ak-existence-oracle"
+
+
+def test_forager_filename_attribution_is_normalized():
+    """Foragers that omit the 'forager' field in their lines are attributed by
+    filename — the raw stem must not fork the identity (events-F1.jsonl →
+    F-1, not 'F1'; observed live: two bees, split budget, 180/120 envelope)."""
+    from hive.events import forager_from_filename, read_events
+    from pathlib import Path
+    import json as _json
+    assert forager_from_filename(Path("events-F1.jsonl")) == "F-1"
+    assert forager_from_filename(Path("events-F4.jsonl")) == "F-4"
+    assert forager_from_filename(Path("events-F-3.jsonl")) == "F-3"
+    p = Path("/tmp/opencode/events-F2.jsonl")
+    p.write_text('{"ts":"2026-12-09T04:00:00Z","type":"probe","eid":"E-1"}\n', encoding="utf-8")
+    evs = read_events(p)
+    assert evs[0].forager == "F-2"  # attributed despite 'forager' absent in the line
+
+
+def test_claims_forager_cell_with_role_descriptor():
+    """claims.md cells may carry role descriptors — 'F-4 (EXPLORER)' is the
+    forager F-4, not a fifth bee."""
+    from hive.parsers.claims import parse_claims
+    claims = parse_claims(
+        "# CLAIMS — t\n\n"
+        "| forager | lead(s) leased | status | budget sub-cap |\n"
+        "|---|---|---|---|\n"
+        "| F-1 | token lifecycle | claimed | 30 |\n"
+        "| F-4 (EXPLORER) | unmarked territory | claimed | 30 |\n")
+    assert [c.claimed_by for c in claims] == ["F-1", "F-4"]
+    assert claims[1].budget == 30
+
+
+def test_forager_phase_boot_does_not_regress_run_phase():
+    """Foragers boot-announce their own session stage ('ideation') after the
+    orchestrator moved the run to evaluation — the run phase must not go
+    backward on a forager's word; a forager may still advance it."""
+    st = fold([ev("phase", name="evaluation"),
+               ev("phase", s=1, fg="F-2", name="ideation"),
+               ev("phase", s=2, fg="F-3", name="ideation")])
+    assert st.phase == "evaluation"          # run phase held
+    assert st.foragers["F-2"].phase == "ideation"  # forager's own stage recorded
+    st2 = fold([ev("phase", name="evaluation"),
+                ev("phase", s=1, fg="F-2", name="cascade")])
+    assert st2.phase == "cascade"            # a forager may advance the run
+    # run-level events always speak for the run, even backward (round restarts)
+    st3 = fold([ev("phase", name="cascade"), ev("phase", s=1, name="ideation")])
+    assert st3.phase == "ideation"
+
+
+def test_forager_identity_does_not_inflate_envelope():
+    """End-to-end from the live failure: filename 'F1' + claims 'F-1' +
+    'F-4 (EXPLORER)' must fold to four foragers and a 120-probe envelope."""
+    from hive.events import Event, read_events
+    from pathlib import Path
+    p = Path("/tmp/opencode/events-F1.jsonl")
+    p.write_text('{"ts":"2026-12-09T03:53:48Z","type":"budget","used":"10","max":"30"}\n'
+                 '{"ts":"2026-12-09T03:54:00Z","type":"probe","eid":"E-F1-012"}\n', encoding="utf-8")
+    st = State()
+    st.apply(Event("claim", data={"id": "F-1", "budget": 30}))
+    st.apply(Event("claim", data={"id": "F-4", "budget": 30}))
+    for e in read_events(p):
+        st.apply(e)
+    assert set(st.foragers) == {"F-1", "F-4"}
+    assert st.budget_used == 10 and st.budget_max == 60

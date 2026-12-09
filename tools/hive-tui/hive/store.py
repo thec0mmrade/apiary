@@ -153,9 +153,15 @@ class State:
         if fg is not None:
             changed = fg.phase != name
             fg.phase = name
+            # A forager's phase event announces its own session stage (observed
+            # live: foragers boot-emitting "ideation" regressed the run from
+            # evaluation). It may advance the run phase, never regress it;
+            # only run-level events (forager=None) speak for the run.
+            if self.phase and PHASES.index(name) < PHASES.index(self.phase):
+                return
         else:
             changed = self.phase != name
-        # The global phase follows the most recent phase change from anyone.
+        # The global phase follows the most recent authoritative phase change.
         self.phase = name
         if changed:
             self._log(ev, "phase", f"phase -> {name}")

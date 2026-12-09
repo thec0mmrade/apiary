@@ -1,9 +1,11 @@
 # Changelog
 
-## Unreleased
+## v1.5 — 2026-12-08
 
-- hive-tui: deposit section-title paraphrases (`Proposed KB rows (known-behaviors.md)`, `Lead status updates`) no longer drop trace kinds — round D's F-3 file lost 15 of 18 traces ([#14](https://github.com/thec0mmrade/apiary/pull/14))
-- **Docs — the agent-format canon**: `references/stigmergy.md` now teaches the shapes the hive's parsers accept (typed record ids, finding heading variants with bar-in-heading, yields scoring vocabulary incl. qualifiers, claims column renames, deposit section-title paraphrases); `templates/finding.md`/`hypothesis.md` document their agent heading forms; `templates/forager-brief.md` carries the canon to foragers (plus the paraphrase allowance); `templates/events.md` forbids field aliases; SKILL.md points at the canon; `CLAUDE.md` and the hive-tui README's tolerance notes brought up to date. A docs↔parser conformance test parses the templates' own example blocks, so doc rot breaks the build
+The steering turn: format tolerance taught instead of just implemented, plus a deposit-parser fix found live.
+
+- **Docs — the agent-format canon** ([#15](https://github.com/thec0mmrade/apiary/pull/15)): `references/stigmergy.md` now teaches the shapes the hive's parsers accept (typed record ids, finding heading variants with bar-in-heading, yields scoring vocabulary incl. qualifiers, claims column renames, deposit section-title paraphrases); `templates/finding.md`/`hypothesis.md` document their agent heading forms; `templates/forager-brief.md` carries the canon to foragers (plus the paraphrase allowance); `templates/events.md` forbids field aliases; SKILL.md points at the canon; `CLAUDE.md` and the hive-tui README's tolerance notes brought up to date. A docs↔parser conformance test parses the templates' own example blocks, so doc rot breaks the build
+- **Deposits**: section-title paraphrases (`Proposed KB rows (known-behaviors.md)`, `Lead status updates`) no longer drop trace kinds — round D's F-3 file lost 15 of 18 traces ([#14](https://github.com/thec0mmrade/apiary/pull/14))
 - hive-tui: hardened the live-append test's debounce ceiling (4 s → 15 s, break-early) — it flaked under heavy machine load
 
 ## v1.4 — 2026-12-08

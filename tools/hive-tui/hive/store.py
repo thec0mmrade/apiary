@@ -18,6 +18,31 @@ RATE_WINDOW = timedelta(seconds=10)
 PACING_LIMIT = 1.0  # req/s/domain, SKILL.md hard rules
 LOG_MAX = 2000
 
+# Canonical hypothesis statuses (templates/hypothesis.md). Agents emit richer
+# free-form ones ("PASS (D0-ldap-login, 200)", "CLOSED below-bar (masked)",
+# "BAR-CROSSER I1") — fold them onto the canonical set so status counts and
+# filters stay meaningful; unknown shapes pass through verbatim.
+_CANON_STATUS = ("proposed", "confirmed", "proven", "parked", "anomaly", "flagged", "failed")
+
+
+def canon_status(status: str) -> str:
+    s = str(status).strip().lower()
+    if s in _CANON_STATUS:
+        return s
+    if "bar-crosser" in s or "proven" in s:
+        return "proven"
+    if "confirm" in s or s.startswith("pass"):
+        return "confirmed"
+    if "anomaly" in s:
+        return "anomaly"
+    if "flagged" in s:
+        return "flagged"
+    if "refut" in s or "fail" in s or "wrong" in s:  # "WRONG-INFORMATIVE ..." kills the hyp
+        return "failed"
+    if "parked" in s or "closed" in s:  # "closed below-bar (enforced)", plain "closed"
+        return "parked"
+    return s
+
 
 def _int(value, default: int = 0) -> int:
     try:
@@ -178,7 +203,7 @@ class State:
         self._set_status(ev, h, ev.get("status", h.status))
 
     def _set_status(self, ev: Event, h: Hypothesis, status: str, quiet: bool = False) -> None:
-        status = str(status).lower()
+        status = canon_status(status)
         if status == h.status:
             return
         h.status = status
@@ -212,8 +237,10 @@ class State:
         aid = ev.get("id")
         if not aid or aid in self.anomalies:
             return
-        self.anomalies[aid] = Anomaly(aid, ev.get("fingerprint", ""), ev.forager, ev.ts)
-        self._log(ev, "warn", f"anomaly {aid}: {ev.get('fingerprint', '')}")
+        # The heartbeat convention is "note"; the template field is "fingerprint".
+        fp = ev.get("fingerprint") or ev.get("note") or ev.get("text") or ""
+        self.anomalies[aid] = Anomaly(aid, str(fp)[:120], ev.forager, ev.ts)
+        self._log(ev, "warn", f"anomaly {aid}: {str(fp)[:80]}")
 
     def _on_finding(self, ev: Event, fg: Forager | None) -> None:
         fid = ev.get("id")
@@ -223,32 +250,57 @@ class State:
         fresh = f is None
         if fresh:
             f = self.findings[fid] = Finding(id=fid, forager=ev.forager, ts=ev.ts)
-        f.bar = ev.get("bar", f.bar)
-        f.cls = ev.get("class", f.cls)
-        f.status = ev.get("status", f.status)
-        f.hyp = ev.get("hyp", f.hyp)
-        f.novelty = ev.get("novelty", f.novelty)
+        # A re-report of the same finding (markdown re-parse, extension
+        # sections) may carry empty fields — they must not erase known ones
+        # (e.g. the heartbeat's bar/hyp vs a later "FIND-x extension" heading).
+        for attr, key in (("bar", "bar"), ("cls", "class"), ("hyp", "hyp"), ("novelty", "novelty")):
+            v = ev.get(key)
+            if v:
+                setattr(f, attr, v)
+        status = ev.get("status")
+        if status:
+            f.status = status
         if fresh:
             self._log(ev, "good", f"FINDING {fid} [{f.bar}] {f.cls}")
 
     def _on_deposit(self, ev: Event, fg: Forager | None) -> None:
-        d = Deposit(ev.get("target", ""), ev.get("file", ""), ev.get("ref", ""), ev.forager, ev.ts)
+        # Note-shaped deposit events carry the destination in "dest" and the
+        # summary in "note"; template-shaped ones use file/ref.
+        file = ev.get("file") or ev.get("dest", "")
+        ref = ev.get("ref") or (str(ev.get("note"))[:90] if ev.get("note") else "")
+        if not file and not ref and not ev.get("target"):
+            return  # nothing displayable
+        d = Deposit(ev.get("target", ""), file, ref, ev.forager, ev.ts)
         key = (d.target, d.file, d.ref, d.forager)
         if any((x.target, x.file, x.ref, x.forager) == key for x in self.deposits):
             return
         self.deposits.append(d)
         self._log(ev, "info", f"deposit -> {d.target}/{d.file}" + (f" ({d.ref})" if d.ref else ""))
 
+    def _resum_budget(self) -> None:
+        """Global envelope = the foragers' claimed sub-caps.
+
+        The orchestrator's own budget events are round *totals* (they restate
+        what the foragers spent), so they must not be added to the sum."""
+        capped = [f for f in self.foragers.values() if f.budget_max]
+        if capped:
+            self.budget_used = sum(f.budget_used for f in capped)
+            self.budget_max = sum(f.budget_max for f in capped)
+
     def _on_budget(self, ev: Event, fg: Forager | None) -> None:
         used, mx = _int(ev.get("used")), _int(ev.get("max"))
         if fg is not None:
-            fg.budget_used = used
+            if "used" in ev.data:  # a max-only event must not zero the counter
+                fg.budget_used = used
             if mx:
                 fg.budget_max = mx
-            self.budget_used = sum(f.budget_used for f in self.foragers.values())
-            self.budget_max = sum(f.budget_max for f in self.foragers.values()) or self.budget_max
+            self._resum_budget()
         else:
-            self.budget_used = used
+            if [f for f in self.foragers.values() if f.budget_max]:
+                self._resum_budget()  # sub-caps define the envelope; ignore round totals
+                return
+            if "used" in ev.data:
+                self.budget_used = used
             if mx:
                 self.budget_max = mx
 

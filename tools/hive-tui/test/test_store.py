@@ -110,3 +110,71 @@ def test_live_source_picks_up_appends(run_dir):
     st.apply_all(live.events_for_change(hyp_md))
     assert st.hypotheses["H-0001-002"].status == "proven"
     assert len(st.hypotheses) == 3
+
+
+def test_status_canonicalization():
+    """Agents emit verbose statuses ('PASS (D0-…, 200)', 'CLOSED below-bar
+    (masked)', 'BAR-CROSSER I5') — fold onto the canonical vocabulary so
+    counts and filters stay meaningful."""
+    from hive.store import canon_status
+    assert canon_status("PASS (D0-ldap-login-u1/u2/u3, 200)") == "confirmed"
+    assert canon_status("confirmed (d0-alice-own-bkt 403; code iam-store.go)") == "confirmed"
+    assert canon_status("CLOSED below-bar (allowed-by-design boundary)") == "parked"
+    assert canon_status("closed") == "parked"
+    assert canon_status("BAR-CROSSER I5") == "proven"
+    assert canon_status("impact-proven") == "proven"
+    assert canon_status("WRONG-INFORMATIVE: openid sets enabled=true unconditionally") == "failed"
+    assert canon_status("proposed") == "proposed"
+    st = fold([ev("hyp.status", id="H-9", status="CLOSED below-bar (masked)")])
+    assert st.hypotheses["H-9"].status == "parked"
+
+
+def test_anomaly_fingerprint_from_note():
+    """The heartbeat convention carries the fingerprint in 'note'."""
+    st = fold([ev("anomaly", id="AN-X-1", note="budget overrun +2 (37/35): arithmetic error")])
+    assert st.anomalies["AN-X-1"].fingerprint.startswith("budget overrun +2")
+
+
+def test_deposit_note_shaped_events():
+    """Note-shaped deposit events carry the destination in 'dest' and the
+    summary in 'note'; fully-empty ones are not displayable."""
+    st = fold([ev("deposit", fg="F-2", dest="foragers/F-2/deposits.md",
+                  note="round-D drafts: KB-F2-1..4, A-F2-6"),
+               ev("deposit", fg="ORCH-C", note="note-only deposit announcement")])
+    assert st.deposits[0].file == "foragers/F-2/deposits.md"
+    assert st.deposits[0].ref.startswith("round-D drafts")
+    # A note-only event keeps its note as the ref (count stays accurate);
+    # one with no displayable fields at all is skipped.
+    assert st.deposits[1].file == "" and "note-only" in st.deposits[1].ref
+    st2 = fold([ev("deposit", fg="ORCH-C")])
+    assert st2.deposits == []
+
+
+def test_budget_orchestrator_total_not_double_counted():
+    """The orchestrator's budget event restates the foragers' round total;
+    summing both inflates the envelope (live: '184/115')."""
+    evs = [
+        ev("claim", id="F-1", budget=45), ev("claim", id="F-2", budget=45),
+        ev("claim", id="F-3", budget=30),
+        ev("budget", fg="F-1", used=29), ev("budget", fg="F-2", used=41),
+        ev("budget", fg="F-3", used=30),
+        ev("budget", fg="ORCH-C", used=100),  # round total, no max
+        # round D: new sub-caps, a max-only global event (must not zero 'used'),
+        ev("claim", id="F-1", budget=40), ev("claim", id="F-2", budget=40),
+        ev("claim", id="F-3", budget=35),
+        ev("budget", used=99, max=120),  # global note-shaped, no used key impact
+        ev("budget", fg="F-2", used=39), ev("budget", fg="F-3", used=37),
+        ev("budget", fg="F-1", used=31),
+    ]
+    st = fold(evs)
+    assert st.budget_used == 107 and st.budget_max == 115
+    assert st.foragers["ORCH-C"].budget_used == 100 and st.foragers["ORCH-C"].budget_max == 0
+
+
+def test_finding_empty_fields_do_not_clobber():
+    """A later re-report ('FIND-x extension' heading re-parse) with empty
+    bar/hyp must not erase the heartbeat's values."""
+    st = fold([ev("finding", id="FIND-2", bar="I2", hyp="HP-5", **{"class": "ak-existence-oracle"}),
+               ev("finding", id="FIND-2", bar="", hyp="", **{"class": ""})])
+    f = st.findings["FIND-2"]
+    assert f.bar == "I2" and f.hyp == "HP-5" and f.cls == "ak-existence-oracle"

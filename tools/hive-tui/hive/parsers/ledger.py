@@ -14,10 +14,13 @@ from dataclasses import dataclass, field
 
 from ._md import field_lines, norm, plain, sections, strip_fences, tables
 
-# Project-prefixed ids: uppercase start, >=2 hyphen-separated alnum segments.
-# Accepts H-0007-003, HP-1, H-F3-1 (forager-prefixed), FIND-1 ...
-_HYP_ID = re.compile(r"^([A-Z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)+)", re.I)
-_FIND_ID = re.compile(r"^([A-Z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)+)", re.I)
+# Ids are typed by record: hypotheses start with H (H-0007-003, HP-1, HB-2,
+# H-F3-1 per-forager, H-D0-1 setup rows); findings use the template form
+# (F-0001-001) or the live-agent form (FIND-4, FIND-F2-D1). A looser token
+# shape also matches section headings ("## Duplicate-observation
+# reinforcement", "## L-13 shape ...") — those are not records.
+_HYP_ID = re.compile(r"^(H[A-Za-z0-9]*(?:-[A-Za-z0-9]+)+)", re.I)
+_FIND_ID = re.compile(r"^(FIND-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*|F-\d{3,}[A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)", re.I)
 _BRACKET_STATUS = re.compile(r"\[status:\s*([\w-]+)[^\]]*\]", re.I)
 # Title words that name a status (mapped) or carry confidence (→ proposed).
 _TITLE_STATUS = (("parked", "parked"), ("closed", "parked"), ("anomaly", "anomaly"),
@@ -139,12 +142,19 @@ def parse_findings(text: str) -> list[FindingRecord]:
             continue
         bracket = _BRACKET_STATUS.search(title)
         f = field_lines(body)
+        low = title.lower()
         bar_txt = f.get("impact bar", "")
-        b = _BAR.search(bar_txt)
-        hyp = re.search(r"\bH-[\w-]+", f.get("hypothesis", "") + " " + body)
+        # Live convention puts the bar in the heading ("## FIND-4 · I5 · ..."),
+        # the template puts it in an Impact Bar field — accept both.
+        b = _BAR.search(bar_txt + " " + title)
+        hyp = (re.search(r"\bH-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*", f.get("hypothesis", ""))
+               or re.search(r"\bH-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*", title)
+               or re.search(r"\bH-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*", body))
         out.append(FindingRecord(
             id=m.group(1),
-            status=(bracket.group(1).lower() if bracket else "impact-proven"),
+            status=(bracket.group(1).lower() if bracket
+                    else "refuted" if "refuted" in low or "protective" in low
+                    else "impact-proven"),
             bar=b.group(1) if b else ("novelty" if "novel" in bar_txt.lower() else ""),
             cls=plain(f.get("attack class", "")),
             novelty=plain(f.get("novelty", "")),

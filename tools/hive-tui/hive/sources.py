@@ -39,7 +39,7 @@ class LiveSource:
         if kind == "events":
             return self._tail(path)
         if self.commons is not None and self._under(path, self.commons / "_deposits"):
-            return deposit_events(path)
+            return deposit_events(path, self.target or "")
         if self.commons is not None and self._under(path, self.commons):
             return events_for_file(path, self.commons) if kind == "claims" else []
         if kind is not None:

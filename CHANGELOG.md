@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.4 — 2026-12-08
+
+Display-accuracy sweep: a systematic audit that folded the live round-D run through the app's own pipeline and cross-checked every displayed value against ground truth found ten defects — all fixed ([#13](https://github.com/thec0mmrade/apiary/pull/13)):
+
+- **Findings**: section headings (`Duplicate-observation reinforcement`, `Below-bar / boundary notes`, hypothesis closures) no longer become finding records; ids are typed (`FIND-*` live convention, `F-NNNN` template). Bars parse from headings too, and a `REFUTED (protective)` finding no longer displays impact-proven.
+- **Hypotheses**: batch section headings (`## F-1 (federated enumeration…)`) no longer become hypotheses; verbose agent statuses (`PASS (D0-…, 200)`, `CLOSED below-bar (masked)`, `BAR-CROSSER I5`) fold onto the canonical vocabulary — status counts, filters, and canvas proven-heat read correctly.
+- **Commons**: `VERY HIGH` / `LOW-MED` yield bullets parse (the round's highest-yield seam was invisible — the `minio · 0✶` node now shows real crossings); non-builtin targets group deposits correctly.
+- **Store**: anomaly fingerprints fall back to the heartbeat's `note`; note-shaped deposit events render instead of blank rows; finding re-reports with empty fields no longer clobber known values; the budget envelope sums claimed sub-caps instead of double-counting the orchestrator's round total (live: `184/115` → `107/120`, matching the orchestrator's own ledger).
+
 ## v1.3 — 2026-12-08
 
 Dashboard hardening driven by the live MinIO campaign — five PRs, all triggered by format drift a real multi-session hunt exposed:

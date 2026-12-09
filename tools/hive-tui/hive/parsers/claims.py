@@ -51,10 +51,13 @@ def parse_claims(text: str) -> list[Claim]:
             who = cell(row, by_i)
             if not who:
                 continue
+            # The cell may carry a role descriptor ("F-4 (EXPLORER)") — the
+            # forager id is its leading token, not the whole cell.
+            token = re.search(r"\bF-?\d+\b", who)
             m = re.search(r"\d+", cell(row, budget_i))
             out.append(Claim(
                 lead=cell(row, lead_i),
-                claimed_by=norm_forager(who) or who,
+                claimed_by=norm_forager(token.group(0)) if token else norm_forager(who) or who,
                 claimed_at=cell(row, at_i),
                 status=cell(row, status_i).lower() or "claimed",
                 budget=int(m.group()) if m else 0,

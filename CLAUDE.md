@@ -32,7 +32,7 @@ Verify authorization and scope before the first live request (hard rule 1), stay
 
 ## The commons is append-structured data with strict typing — this is the main invariant
 
-`commons/<target>/` (targets: `memcached`, `redis`, `nats`, `http-desync`, `generic`) holds four typed files, and the type boundary is enforced by convention, not tooling. Before editing any commons file, read `references/stigmergy.md` — it is the spec. Key rules a future editor must not break:
+`commons/<target>/` (targets: `memcached`, `redis`, `nats`, `http-desync`, `minio`, `forgejo`, `generic`) holds four typed files, and the type boundary is enforced by convention, not tooling. Before editing any commons file, read `references/stigmergy.md` — it is the spec. Key rules a future editor must not break:
 
 - **One fact, one file, by type.** `known-behaviors.md` = verified facts (marks). `avoid.md` = closed paths + kill reasons (aversion marks). `yields.md` = fragment-family → finding-count gradients. `open-leads.md` = dated, unworked seeds. A kill reason is not a behavior; a lead is not a fact.
 - **Every entry is falsifiable data with provenance, never narrative.** Entries cite evidence IDs / `file:line` / run identifiers. "Lab failed because X, so prefer Y" is contamination (the media-separation rule) — that belongs in a run journal, not the commons.

@@ -25,6 +25,24 @@ textual serve "python -m hive --demo"         # the same UI in a browser tab (ne
 
 `--commons` points at a commons directory and defaults to this repo's `commons/`. The `--speed N` option sets the replay multiplier.
 
+## Opening the watch window
+
+The prompt library's run templates (see `prompts/` → *Open the hive*) have the orchestrator **offer** to open the dashboard for the user, then launch it through:
+
+```sh
+.venv/bin/python -m hive.launch path/to/run-dir          # macOS / Linux
+.venv\Scripts\python.exe -m hive.launch path\to\run-dir  # Windows
+```
+
+The launcher never re-derives TUI arguments: the payload is the run dir's own `watch-tui.sh` / `watch-tui.ps1` (the watch-command section's output), validated first — a stale venv path is a printed error (exit 2), never a window that opens and dies. Ladder, GUI first:
+
+- **GUI terminal** — the terminal this process is sitting in, else the first installed (`gnome-terminal`, `konsole`, `xfce4-terminal`, `kitty`, `wezterm`, `alacritty`, `xterm`); macOS picks iTerm2/Terminal.app; Windows prefers `wt`. Focus is restored where an API exists: niri IPC, kitty remote control (`--keep-focus`), X11 via xdotool, Windows via `GetForegroundWindow`/`SetForegroundWindow`. Plain Wayland has no such API — the launcher says plainly that focus moves. iTerm2 keeps your tab selected; Terminal.app re-activates the previously frontmost app.
+- **tmux** — `new-window -d` inside a session (never takes focus); a detached `hive-<target>` session when not in one, with the attach command printed.
+- **Manual** — the exact command, printed (exit 1).
+
+Exit codes: `0` opened (or tmux session started) · `1` not possible, manual command printed · `2` payload problem (missing or stale). `--terminal NAME` forces a specific terminal; `--dry-run` prints the decision without launching. macOS and the generic-Wayland branches are implemented from the documented behavior of other tools but have no hardware in this repo's verification loop; the niri, X11, and Windows paths are exercised by `test/test_launch.py` with injected seams.
+
+
 ## What it reads
 
 A run directory holds the working files from `templates/`. `hive` finds them by name, up to three levels deep:

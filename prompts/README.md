@@ -1,0 +1,27 @@
+# Prompt library
+
+Fill-in prompts for launching apiary sessions — research runs, maintenance, and
+other recurring orchestrator work. One template per recurring task; filled
+copies (instances) live in `instances/`.
+
+## Conventions
+
+- **Templates use `<angle-bracket>` slots.** Every template starts with a fill
+  checklist; work through it before copying the prompt body.
+- **The fixed sections are contract, not suggestion.** Scope rules (no hosted
+  services, loopback egress), budget discipline (harness-enforced sub-caps,
+  overage self-reporting), pacing (≤1 req/s), the evidence-first merge, and the
+  record-format canon (`references/stigmergy.md` → *Formats the hive reads*)
+  survive every fill and every fork. A target-specific need never weakens them;
+  if it seems to, raise it as a design question instead.
+- **Instances record provenance**: skill version tag, date, target pin, and any
+  deviation from the template with its reason. Deviations are data — if an
+  instance needed a change, consider whether the template should change.
+- **Naming**: `prompts/<task>[-variant].md` for templates;
+  `prompts/instances/<target>-<task>-<date>.md` for filled copies.
+
+## Index
+
+| Template | Use when |
+|---|---|
+| [`fanout-impact-hunt.md`](fanout-impact-hunt.md) | Launching a multi-session fan-out impact hunt against a new target (orchestrator session) |

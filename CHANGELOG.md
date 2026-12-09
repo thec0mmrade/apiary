@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Prompt library** (`prompts/`): fill-in orchestrator prompts for recurring runs, starting with the fan-out impact-hunt template (born from the MinIO campaign and the Forgejo run-up); instances record skill version, date, target pin, and deviations. The run contract in each template's fixed section is test-enforced (`test_docs_conformance.py`), and SKILL.md/CLAUDE.md point at the library
+
 ## v1.5 — 2026-12-08
 
 The steering turn: format tolerance taught instead of just implemented, plus a deposit-parser fix found live.

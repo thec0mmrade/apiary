@@ -91,3 +91,21 @@ def test_canon_examples_parse():
         "## Proposed KB rows (known-behaviors.md)\n- KB-F3-1: ldap shortcuts\n"
         "\n## Lead status updates\n- L-13 CLOSED: allowed-by-design\n", "F-3")
     assert dep.count("known-behaviors") == 1 and dep.count("open-leads") == 1
+
+
+def test_prompt_library_invariants():
+    """prompts/ grows over time — the run contract in each template's fixed
+    sections must survive every fill and every new template."""
+    prompts = Path(__file__).resolve().parents[3] / "prompts"
+    tpl = (prompts / "fanout-impact-hunt.md").read_text()
+    for needle in ("no hosted services", "loopback", "≤1 req/s", "evidence-first",
+                   "CANONICAL FIELD NAMES ONLY", "Formats the hive reads",
+                   "EXPLORER (mandatory)", "<TARGET>", "<PIN>", "<SUBCAPS>",
+                   "kill reasons", "disclosure"):
+        assert needle in tpl, f"fanout template lost: {needle!r}"
+    instances = sorted((prompts / "instances").glob("*.md"))
+    assert instances, "prompt library needs at least one instance"
+    for inst in instances:
+        text = inst.read_text()
+        assert "no hosted services" in text and "≤1 req/s" in text, inst.name
+        assert "Instance of" in text, f"{inst.name}: missing provenance header"

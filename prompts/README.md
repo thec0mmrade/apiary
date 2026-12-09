@@ -25,3 +25,6 @@ copies (instances) live in `instances/`.
 | Template | Use when |
 |---|---|
 | [`fanout-impact-hunt.md`](fanout-impact-hunt.md) | Launching a multi-session fan-out impact hunt against a new target (orchestrator session) |
+| [`fanout-novelty-hunt.md`](fanout-novelty-hunt.md) | Same fan-out structure, novelty bar (`novel trigger/pattern/class` + related-work check). Variant of the impact template — keep the shared contract in sync |
+| [`solo-run.md`](solo-run.md) | Running the full loop in one session (impact *or* novelty — chosen at fill time) |
+| [`campaign-extension.md`](campaign-extension.md) | Extending an existing campaign with a new round — the files-only handoff pattern; findings continue the campaign numbering |

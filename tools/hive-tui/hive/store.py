@@ -39,7 +39,9 @@ def canon_status(status: str) -> str:
         return "flagged"
     if "refut" in s or "fail" in s or "wrong" in s:  # "WRONG-INFORMATIVE ..." kills the hyp
         return "failed"
-    if "parked" in s or "closed" in s:  # "closed below-bar (enforced)", plain "closed"
+    if "parked" in s or "closed" in s or "resolv" in s:
+        # "closed below-bar (enforced)", plain "closed", and lease vocabulary
+        # used for hypotheses ("resolved", "resolved-below-bar") — all parked.
         return "parked"
     return s
 

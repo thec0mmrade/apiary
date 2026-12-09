@@ -385,3 +385,12 @@ def test_deposit_paraphrased_section_titles():
     counts = {k: dep.count(k) for k in ("known-behaviors", "avoid", "open-leads", "claims-update")}
     assert counts == {"known-behaviors": 1, "avoid": 1, "open-leads": 2, "claims-update": 0}
     assert dep.count("yields") == 0  # 'Disclosure status' must not leak into a trace kind
+
+
+def test_findings_candidate_title_status():
+    """'## FIND-2 · I5-candidate · ...' — a candidate awaits confirmation and
+    must not display impact-proven (Forgejo round-1 drift)."""
+    recs = parse_findings(
+        "## FIND-2 · I5-candidate · repo↔team detach policy asymmetry\n"
+        "- **Hypothesis**: H-D0-4\n")
+    assert recs[0].status == "parked" and recs[0].bar == "I5"

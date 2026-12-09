@@ -154,6 +154,7 @@ def parse_findings(text: str) -> list[FindingRecord]:
             id=m.group(1),
             status=(bracket.group(1).lower() if bracket
                     else "refuted" if "refuted" in low or "protective" in low
+                    else "parked" if "candidate" in low  # "I5-candidate": awaits confirmation
                     else "impact-proven"),
             bar=b.group(1) if b else ("novelty" if "novel" in bar_txt.lower() else ""),
             cls=plain(f.get("attack class", "")),

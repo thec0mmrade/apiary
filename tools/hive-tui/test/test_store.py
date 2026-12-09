@@ -5,7 +5,7 @@ from hive import demo
 from hive.events import Event, JsonlTail, parse_line
 from hive.snapshot import load_run
 from hive.sources import LiveSource, ReplaySource
-from hive.store import State, fold
+from hive.store import State, canon_status, fold
 
 T0 = datetime(2026, 12, 7, 14, 0, tzinfo=timezone.utc)
 
@@ -242,3 +242,14 @@ def test_forager_identity_does_not_inflate_envelope():
         st.apply(e)
     assert set(st.foragers) == {"F-1", "F-4"}
     assert st.budget_used == 10 and st.budget_max == 60
+
+
+def test_lease_vocabulary_statuses_and_candidate_findings():
+    """Forgejo round-1 drift: foragers used lease vocabulary for hypothesis
+    statuses ('resolved', 'resolved-below-bar') and filed FIND-2 as
+    'I5-candidate' — both must land in honest canonical buckets."""
+    assert canon_status("resolved") == "parked"
+    assert canon_status("resolved-below-bar") == "parked"
+    st = fold([ev("finding", id="FIND-2", bar="I5"),
+               Event("hyp.status", data={"id": "H-9", "status": "resolved-below-bar"})])
+    assert st.hypotheses["H-9"].status == "parked"

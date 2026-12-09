@@ -30,6 +30,14 @@ Deposit file at the **ABSOLUTE path** inside the skill repository: `<repo>/commo
 - ## open-leads — new dated seeds
 - ## claims-update — your claim's final status (resolved|refuted|parked|contested)
 
+(Section titles may be paraphrased — `## Proposed KB rows (known-behaviors.md)`, `## Lead status updates` — the parsers key on content.)
+
+## Record formats
+
+- Hypothesis ledger: ids are H-prefixed — per-forager `H-F<n>-n` (`## H-F3-1 · MED · <family>` heading is fine; family may be a lead ref).
+- Findings: `## FIND-<id> · <bar> · <one-line statement>` or the template's `## F-NNNN [status: …]`.
+- Full canon (status vocabulary, yields scores, event field names): `references/stigmergy.md` → *Formats the hive reads*.
+
 ## Rules
 - Impact bars I1–I5; scenario table before probing; deterministic validation; early-exit ×2 on bar crossings
 - Config hygiene: changes logged + reverted+verified; one container per forager means your config changes affect only your own rig

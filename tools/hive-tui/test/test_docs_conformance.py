@@ -91,3 +91,41 @@ def test_canon_examples_parse():
         "## Proposed KB rows (known-behaviors.md)\n- KB-F3-1: ldap shortcuts\n"
         "\n## Lead status updates\n- L-13 CLOSED: allowed-by-design\n", "F-3")
     assert dep.count("known-behaviors") == 1 and dep.count("open-leads") == 1
+
+
+def test_prompt_library_invariants():
+    """prompts/ grows over time — the run contract in each template's fixed
+    sections must survive every fill and every new template."""
+    prompts = Path(__file__).resolve().parents[3] / "prompts"
+    # Contract needles per template: universal rules everywhere; merge-bearing
+    # templates carry the evidence-first rule; fan-out templates additionally
+    # carry the lease/explorer protocol; extension templates carry inheritance
+    # + append-only rules.
+    universal = ("no hosted services", "≤1 req/s",
+                 "CANONICAL FIELD NAMES ONLY", "Formats the hive reads",
+                 "kill reasons", "disclosure", "cleanup ledger")
+    merge = ("evidence-first",)
+    fanout = ("loopback", "EXPLORER (mandatory)", "<TARGET>", "<PIN>", "<SUBCAPS>",
+              "claims before launch", "no re-derivation")
+    _CONTRACT = {
+        "fanout-impact-hunt.md": universal + merge + fanout,
+        "fanout-novelty-hunt.md": universal + merge + fanout
+            + ("related-work check", "novelty"),
+        "solo-run.md": universal + ("<HUNT>", "deposition is mandatory"),
+        "campaign-extension.md": universal + merge + ("append-only", "NEW information",
+            "<RUN_DIR>", "inherited law", "files-only"),
+    }
+    for name, needles in _CONTRACT.items():
+        text = (prompts / name).read_text()
+        flat = " ".join(text.split())  # contract language is whitespace-insensitive
+        for needle in needles:
+            if needle.startswith("<"):  # placeholder slots: exact
+                assert needle in text, f"{name} lost: {needle!r}"
+            else:  # contract language: case- and wrap-insensitive
+                assert needle.lower() in flat.lower(), f"{name} lost: {needle!r}"
+    instances = sorted((prompts / "instances").glob("*.md"))
+    assert instances, "prompt library needs at least one instance"
+    for inst in instances:
+        text = inst.read_text()
+        assert "no hosted services" in text and "≤1 req/s" in text, inst.name
+        assert "Instance of" in text, f"{inst.name}: missing provenance header"

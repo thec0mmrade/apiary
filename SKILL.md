@@ -78,7 +78,7 @@ The session boundary is the contamination firewall: ideation context never mixes
 
 ### Fan-out mode (parallel foragers)
 
-When a ranked brief has more viable leads than one session can work, the orchestrator splits it across N parallel forager sessions: disjoint surfaces, one container each, claims pre-deposited in `commons/<target>/claims.md`, deposits into per-forager files merged afterward with the evidence-first rule. At least one forager must be an **explorer** assigned to unmarked/adjacent-to-marked territory — the scope rule made structural. Full protocol: `references/stigmergy.md` (fan-out section) + `templates/forager-brief.md`.
+When a ranked brief has more viable leads than one session can work, the orchestrator splits it across N parallel forager sessions: disjoint surfaces, one container each, claims pre-deposited in `commons/<target>/claims.md`, deposits into per-forager files merged afterward with the evidence-first rule. At least one forager must be an **explorer** assigned to unmarked/adjacent-to-marked territory — the scope rule made structural. Full protocol: `references/stigmergy.md` (fan-out section) + `templates/forager-brief.md`. A fill-in prompt for the orchestrator session lives in `prompts/fanout-impact-hunt.md` (prompt library: `prompts/README.md`).
 
 ### Stigmergic commons
 

@@ -37,7 +37,7 @@ The bee framing — **apiary**, **foragers**, the **hive** dashboard, the pherom
 | `prompts/` | Fill-in orchestrator prompts for recurring runs (fan-out impact/novelty hunts, solo run, campaign extension) + provenance-tracked `instances/` — the run contract in each template's fixed sections is test-enforced; every run-launching template emits the hive-TUI watch command and offers to open the dashboard in a new window (`hive.launch`) |
 | `tools/` | [`hive-tui/`](tools/hive-tui/) — live/replay run dashboard · [`agent-update-hooks/`](tools/agent-update-hooks/) — keep installed copies current |
 | `docs/` | Self-contained interactive explainers and campaign writeups (off the agent-facing path) |
-| `CHANGELOG.md` | Release history (tags: `v1.0`, `v1.1`) |
+| `CHANGELOG.md` | Release history (tags: `v1.0`–`v1.6`) |
 
 ## Install
 

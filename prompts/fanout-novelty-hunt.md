@@ -102,17 +102,34 @@ not as novelty findings).
 4. Budgets: global envelope <ENVELOPE> probes (setup excluded but ledgered);
    sub-caps <SUBCAPS> — harness-enforced, refuse the (N+1)-th; ≤1 req/s per
    forager. Self-report any overage as an anomaly — never under-report.
-5. Per forager: hypotheses ledger in foragers/F-n/hypotheses.md BEFORE probing
+5. **Watch command (emit at launch, once the foragers are running)**: the
+   user monitors the run live with the hive TUI. Compute the exact command
+   from the actual paths on this machine and BOTH: print it in your reply,
+   and write it as an executable script at <RUN_DIR>/watch-tui.sh —
+   ```sh
+   #!/bin/sh
+   # hive-tui watch command (regenerate if the TUI install moves)
+   exec "<hive-tui-venv-python>" -m hive \
+     "<RUN_DIR>" --commons "<RUN_DIR>/commons" --target <TARGET_LOWER>
+   ```
+   where <hive-tui-venv-python> is the installed skill clone's
+   tools/hive-tui/.venv/bin/python. Also write the Windows sibling
+   <RUN_DIR>/watch-tui.ps1 (same args; PowerShell invocation):
+   ```powershell
+   & "<hive-tui-venv>\Scripts\python.exe" -m hive `
+     "<RUN_DIR>" --commons "<RUN_DIR>\commons" --target <TARGET_LOWER>
+   ```
+6. Per forager: hypotheses ledger in foragers/F-n/hypotheses.md BEFORE probing
    (who / from where / gain / preconditions / kill reasons); findings in
    foragers/F-n/findings.md (FIND- ids, bar in the heading, novelty statement
    + related-work check); deposits in foragers/F-n/deposits.md (foragers never
    edit commons files directly); heartbeat events-F<n>.jsonl throughout.
-6. Merge (orchestrator, evidence-first rule): re-verify or mark contested —
+7. Merge (orchestrator, evidence-first rule): re-verify or mark contested —
    never last-writer-wins; renumber findings FIND-1.. in
    journal/findings_batch1.md; fold deposits into commons/<TARGET_LOWER>/;
    release claims; emit the round summary events (probes_inround, findings,
    closes).
-7. Wrap-up report: findings with full discovery chains (fragment →
+8. Wrap-up report: findings with full discovery chains (fragment →
    hypothesis → evidence → finding + novelty statement), anomalies AN-n, kill
    reasons for every close, cleanup ledger, disclosure status (nothing is
    disclosed without the user's explicit decision).

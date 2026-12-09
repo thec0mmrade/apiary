@@ -19,6 +19,11 @@ copies (instances) live in `instances/`.
   instance needed a change, consider whether the template should change.
 - **Naming**: `prompts/<task>[-variant].md` for templates;
   `prompts/instances/<target>-<task>-<date>.md` for filled copies.
+- **Watch command**: every run-launching template instructs the orchestrator
+  to emit the hive-TUI watch command at launch — printed in chat *and* written
+  as executable scripts in the run dir, **both platform siblings**:
+  `<RUN_DIR>/watch-tui.sh` and `<RUN_DIR>/watch-tui.ps1`, so the user runs one
+  path on any OS instead of copying a command out of a transcript.
 
 ## Index
 

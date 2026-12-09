@@ -29,6 +29,14 @@ def _kind(title: str) -> str | None:
     for kind in TRACE_TYPES:
         if t.startswith(kind.replace("-", " ")):
             return kind
+    # Agents paraphrase the prescribed section titles ("Proposed KB rows
+    # (known-behaviors.md)", "Lead status updates") — fall back to keyword
+    # containment, ordered so unambiguous kinds win.
+    for needle, kind in (("known-behavior", "known-behaviors"), ("kb row", "known-behaviors"),
+                         ("avoid", "avoid"), ("yields", "yields"),
+                         ("claim", "claims-update"), ("lead", "open-leads")):
+        if needle in t:
+            return kind
     return None
 
 

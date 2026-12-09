@@ -9,21 +9,21 @@ launch contract can't drift apart. The launcher validates the payload first
 command — then climbs the ladder:
 
 1. GUI terminal (the desktop case). Focus is handled remember-and-restore
-   where an API exists: niri IPC (``niri msg action focus-window``), iTerm2
-   (tab creation without ``activate``), kitty remote control
-   (``--keep-focus``), X11 via xdotool. Plain Wayland has no such API and
-   other apps do the same thing we do: spawn, then say plainly that focus
-   moves. Terminal.app activates on ``do script``, so the previously
-   frontmost app is re-activated after.
+   where an API exists: a compositor window-management IPC
+   (``focus-window`` by id), iTerm2 (tab creation without ``activate``),
+   kitty remote control (``--keep-focus``), X11 via xdotool. Plain Wayland
+   has no such API and other apps do the same thing we do: spawn, then say
+   plainly that focus moves. Terminal.app activates on ``do script``, so
+   the previously frontmost app is re-activated after.
 2. tmux — ``new-window -d`` inside a session never takes focus; detached
    when not in one (attach line printed).
 3. Manual — the exact command, printed. Exit codes: 0 opened, 1 could not
    (manual printed), 2 payload problem.
 
-Platform branches for macOS and non-niri Wayland are written from the
-reference behavior of other tools (launch-session.sh et al.) but are only
-unit-tested here — no such machine is in this repo's verification loop, and
-the docstring says so where it matters.
+Platform branches for macOS and Wayland compositors without such an IPC
+are written from the reference behavior of other tools (launch-session.sh
+et al.) but are only unit-tested here — no such machine is in this repo's
+verification loop, and the docstring says so where it matters.
 """
 
 from __future__ import annotations

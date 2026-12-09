@@ -41,6 +41,7 @@ A finding = a proven hypothesis with proven security impact on a specific target
 ## Rules
 
 - **Provenance is mandatory.** A finding without its discovery chain is orphaned — the cascade and the report both need it.
+- **Heading variants (both read by the hive):** the template form `## F-0004  [status: …]` above, or the live agent form `## FIND-4 · I5 · <one-line statement>` — bar and status words may live in the heading (`REFUTED` / `protective` → refuted, `CLOSED` → parked). Ids are either `F-NNNN` or `FIND-*`; anything else that looks like a `Word-Word` heading is a section title, not a record.
 - Run the **related-work check** before claiming novelty (the source research's author describes the "scary moment when you google it" — closest published analogue for Shared-Parser Confusion was Orange Tsai's Apache Confusion Attacks; partial overlap is fine, generalization is the novelty claim).
 - Vendor/implementation attribution: name the server/product when confident (e.g. "traced to F5 Big-IP", "Citrix NetScaler misconfiguration") — programs route faster with it.
 - Status flows: `impact-proven → reported → triaged → published`. A `duplicate` finding still feeds the cascade (it tells you the class is crowded; push the *next* branch).

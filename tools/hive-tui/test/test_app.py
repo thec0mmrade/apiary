@@ -215,7 +215,9 @@ async def test_live_append_updates_dashboard(run_dir):
             for i in range(3):
                 fh.write(json.dumps({"ts": f"2026-12-07T14:01:0{i}Z", "type": "hyp.new", "forager": "F-7",
                                      "id": f"H-LIVE-{i}", "family": "live family"}) + "\n")
-        for _ in range(40):  # watchfiles debounce + flush interval
+        for _ in range(150):  # watchfiles debounce + flush interval; generous
+            # ceiling — under heavy machine load (MinIO/ollama churning) the
+            # debounce has exceeded 4 s; we break as soon as it lands anyway.
             await pilot.pause(0.1)
             if len(app.state.hypotheses) == 6:
                 break

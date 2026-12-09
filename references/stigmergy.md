@@ -28,6 +28,17 @@ Every deposit must be:
 - **Supersede by editing** — when a new fact supersedes an old trace, edit the old entry to link forward (`superseded → see …`) instead of appending a contradiction. Co-existing contradictory entries are a field-integrity defect (observed: a stale "pinning needs ≳2000 unread commands" line surviving alongside the bytes-governed section that refuted it).
 - **Deposited in the right tree** — deposit files are created inside the skill repository, at absolute paths; mergers verify locations before folding.
 
+### Formats the hive reads (the agent-format canon)
+
+These shapes are what the live dashboard's parsers accept — taught here, not just implemented (each was absorbed from observed agent drift, rounds 2026-12-08):
+
+- **Record ids are typed**: hypotheses are H-prefixed (`H-0007-003`, batch `HP-1`, per-forager `H-F3-1`); findings use the template form `F-NNNN` or the live `FIND-*` (`FIND-4`, `FIND-F2-D1`). Section headings that merely look like ids (`## Duplicate-observation reinforcement`) are not records.
+- **Finding headings carry the impact bar**: either the body field (`**Impact bar**: I5 …`) or inline in the heading (`## FIND-4 · I5 · <one-line statement>`). Title keywords map to statuses (`REFUTED`/`protective` → refuted).
+- **Yield scores** (gradients) use a fixed vocabulary in either form: table (`| family | results | crossings |`) or scored bullet `- <family>: HIGH (2 findings)` — scores `LOW | MED | HIGH` with optional qualifiers (`VERY HIGH`, `LOW-MED`); the crossings count is the number of I-bar mentions (I1–I5) in the entry.
+- **Claims tables** may rename columns as long as intent survives: `forager` for `claimed by`, `budget sub-cap` for `budget`, multiple per-round tables in one ledger.
+- **Deposit section titles may be paraphrased** (`## Proposed KB rows (known-behaviors.md)`, `## Lead status updates`, `## New leads …`) — the typed-sections rule is about *content*, not the exact heading.
+- **Heartbeat events use canonical field names only** (`templates/events.md`): `cap` is not `max`, `dest` is not `file`, `note` is not `fingerprint`. Readers tolerate the aliases; emitters must not rely on them.
+
 ### Reinforcement
 
 When a trace *leads to a result*, strengthen it: increment its yield count, re-confirm its fact against the current target version, extend the provenance chain. Findings that derive from a fragment family increase that family's gradient (the cascade's "findings-as-inspiration," made mechanical).

@@ -57,7 +57,7 @@ class Recorder:
     def run(self, cmd, *, timeout=None):
         self.cmds.append(("run", cmd))
         class R:
-            pass
+            returncode = 0  # a successful run, like a real CompletedProcess
         r = R()
         r.stdout = self.stdout
         return r
@@ -194,6 +194,28 @@ def test_kitty_probe_failure_falls_through(tmp_path):
     # remote control off → keep-focus is out; the ladder falls to the generic
     # GUI rung, which picks kitty again (in-session marker) with a focus warning
     assert code == 0 and "kitty" in msg and "focus moves" in msg
+
+
+def test_kitty_probe_nonzero_exit_also_falls_through(tmp_path):
+    """The live-found bug: `kitten @ ls` can fail CLEANLY (rc != 0 — no tty,
+    remote control off). That must fall through, not report fake success."""
+    run_dir, _ = make_payload(tmp_path)
+    rec = Recorder(stdout="")
+
+    class R:
+        returncode = 1
+        stdout = ""
+
+    def clean_fail(cmd, *, timeout=None):
+        rec.cmds.append(("run", cmd))
+        return R()
+
+    msg, code = launch.open_watch(
+        run_dir, "linux", None, which=fake_which(niri=False, kitten=True, kitty=True),
+        run=clean_fail, popen_detached=rec.popen_detached,
+        env=env(WAYLAND_DISPLAY="wayland-0", KITTY_WINDOW_ID="1"))
+    assert code == 0 and "focus moves" in msg
+    assert not any("launch" in " ".join(argv) for _, argv in rec.cmds)  # never fired keep-focus
 
 
 def test_x11_branch_restores_via_xdotool(tmp_path):

@@ -162,12 +162,15 @@ def _open_linux(env: dict, payload: Path, run_dir: Path, force: str | None,
     # 3b — kitty with remote control on: native keep-focus tab
     if not force and env.get("KITTY_WINDOW_ID") and which("kitten"):
         try:
-            run(["kitten", "@", "ls"], timeout=_KITTY_PROBE_TIMEOUT)
-            run(["kitten", "@", "launch", "--type=tab", "--keep-focus",
-                 "--cwd", str(run_dir), "sh", str(payload)], timeout=10)
+            if run(["kitten", "@", "ls"], timeout=_KITTY_PROBE_TIMEOUT).returncode != 0:
+                raise RuntimeError("kitty remote control off")  # a clean nonzero is a NO, not a crash
+            r = run(["kitten", "@", "launch", "--type=tab", "--keep-focus",
+                     "--cwd", str(run_dir), "sh", str(payload)], timeout=10)
+            if r.returncode != 0:
+                raise RuntimeError("kitten launch failed")
             return (f"Opened a background kitty tab running the dashboard (target {target}); focus stays here.", 0)
         except Exception:
-            pass  # remote control off or probe failed — fall through
+            pass  # remote control off, no tty, or probe failed — fall through
 
     # 3c — pure X11: xdotool remember-and-restore
     if env.get("DISPLAY") and not env.get("WAYLAND_DISPLAY"):

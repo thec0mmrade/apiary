@@ -1,6 +1,6 @@
 # Hypothesis record
 
-One file per hypothesis (or a table row in a batch ledger). ID format: `H-<batch>-<n>`. Never delete failed hypotheses — record them; survivorship data and the rule-out list depend on them.
+One file per hypothesis (or a table row in a batch ledger). ID format: `H-<batch>-<n>` — ids are H-prefixed; batch ledgers use `HP-n`, per-forager fan-out ledgers use `H-F<n>-n`. Titles may carry status and family inline (`## HP-1 · HIGH · <family>`, `## H-F3-1 · MED · L-2 …`). Never delete failed hypotheses — record them; survivorship data and the rule-out list depend on them.
 
 ```markdown
 ## H-0007-003  [status: proposed | flagged | classified | proven | failed | anomaly | parked]

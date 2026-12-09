@@ -320,7 +320,7 @@ def test_windows_wt_branch_restores_focus(tmp_path):
     rec = Recorder()
     order = []
     monkey_get = lambda: (order.append("get"), 42)[1]
-    monkey_set = lambda h: order.append(("set", h))
+    monkey_set = lambda h: (order.append(("set", h)), True)[1]
     get_save, set_save = launch._win_fg_get, launch._win_fg_set
     launch._win_fg_get, launch._win_fg_set = monkey_get, monkey_set
     try:
@@ -332,6 +332,21 @@ def test_windows_wt_branch_restores_focus(tmp_path):
     popped = next(argv for kind, argv in rec.cmds if kind == "popen")
     assert popped[0] == "wt.exe" and "-File" in popped
     assert order[0] == "get" and order[-1] == ("set", 42)
+
+
+def test_windows_wt_focus_restore_denied_is_admitted(tmp_path):
+    """Live finding: Windows refuses SetForegroundWindow from a background
+    process (foreground-lock) — the message must admit it, not claim success."""
+    run_dir, payload = make_ps1_payload(tmp_path)
+    rec = Recorder()
+    get_save, set_save = launch._win_fg_get, launch._win_fg_set
+    launch._win_fg_get, launch._win_fg_set = (lambda: 42), (lambda h: False)
+    try:
+        msg, code = launch.open_watch(run_dir, "windows", None, which=fake_which("wt.exe"),
+                                      run=rec.run, popen_detached=rec.popen_detached)
+    finally:
+        launch._win_fg_get, launch._win_fg_set = get_save, set_save
+    assert code == 0 and "kept focus" in msg and "focus restored" not in msg
 
 
 def test_windows_without_wt_runs_minimized(tmp_path):

@@ -262,9 +262,9 @@ def _win_fg_get() -> int:  # tests patch this pair; real impl needs Windows
     return ctypes.windll.user32.GetForegroundWindow()  # type: ignore[union-attr]
 
 
-def _win_fg_set(handle: int) -> None:
+def _win_fg_set(handle: int) -> bool:
     import ctypes
-    ctypes.windll.user32.SetForegroundWindow(handle)  # type: ignore[union-attr]
+    return bool(ctypes.windll.user32.SetForegroundWindow(handle))  # type: ignore[union-attr]
 
 
 def _open_windows(payload: Path, run_dir: Path, force: str | None, which, run, popen_detached) -> tuple[str, str | None]:
@@ -275,8 +275,12 @@ def _open_windows(payload: Path, run_dir: Path, force: str | None, which, run, p
                         "-d", str(run_dir), "powershell", "-NoProfile",
                         "-ExecutionPolicy", "Bypass", "-File", str(payload)])
         time.sleep(1.5)
-        _win_fg_set(prev)
-        return (f"Opened a Windows Terminal tab running the dashboard (target {target}); focus restored.", 0)
+        # Windows denies SetForegroundWindow to background processes — the
+        # restore is best-effort and can be refused (verified live in the VM)
+        if _win_fg_set(prev):
+            return (f"Opened a Windows Terminal tab running the dashboard (target {target}); focus restored.", 0)
+        return (f"Opened a Windows Terminal tab running the dashboard (target {target}) — "
+                "Windows kept focus on the new tab (foreground-lock restriction).", 0)
     try:
         run(["powershell", "-NoProfile", "-Command",
              f"Start-Process powershell -WindowStyle Minimized -ArgumentList "

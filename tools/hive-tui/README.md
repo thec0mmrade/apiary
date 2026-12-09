@@ -42,7 +42,7 @@ The launcher never re-derives TUI arguments: the payload is the run dir's own `w
 
 Exit codes: `0` opened (or tmux session started) · `1` not possible, manual command printed · `2` payload problem (missing or stale). `--terminal NAME` forces a specific terminal; `--dry-run` prints the decision without launching.
 
-Verification status: **niri** live (focus restore asserted), **Windows 10** live in the `apiary-wintest` VM — offline staged python + wheels, no-`wt` minimized fallback branch and both exit-2 branches exercised, dashboard confirmed rendering; the `wt` tab branch is unit-tested only (the VM image has no Windows Terminal). **macOS and generic-Wayland** branches are implemented from the documented behavior of other tools and unit-tested with injected seams — no such hardware in this repo's loop.
+Verification status: **niri** live (focus restore asserted), **generic-Wayland** live on niri with the compositor IPC suppressed (focus observed moving to the new window and staying — the branch's documented behavior), **Windows 10** live in the `apiary-wintest` VM — offline staged python + wheels, both the no-`wt` minimized fallback and the `wt` portable-tab branch exercised (tab opens, dashboard confirmed rendering). Windows focus restore is best-effort by OS design: `SetForegroundWindow` from a background process is refused (foreground-lock), the launcher admits it in its message. **macOS** branches are implemented from the documented behavior of other tools and unit-tested with injected seams — no such hardware in this repo's loop.
 
 
 ## What it reads

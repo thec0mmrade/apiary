@@ -124,6 +124,29 @@ mandatory.
      "<RUN_DIR>" --commons "<RUN_DIR>\commons" --target <TARGET_LOWER>
    ```
 
+## Open the hive (offer once, then launch)
+
+After the refreshed watch scripts exist, OFFER (never act unasked): "Want
+the dashboard to open itself in a new terminal window? It may take focus
+for a moment." If the user declines, stop there — the watch command above
+already serves them. If the user accepts, launch through the launcher,
+which validates the payload, picks the terminal (GUI first, tmux fallback),
+handles focus where the OS allows, and prints exactly what it did:
+
+```sh
+"<hive-tui-venv-python>" -m hive.launch "<RUN_DIR>"
+```
+
+```powershell
+& "<hive-tui-venv>\Scripts\python.exe" -m hive.launch "<RUN_DIR>"
+```
+
+Relay the launcher's output line verbatim — it is the record of what
+happened (exit 0 opened · 1 not possible, manual command printed — relay
+that too · 2 payload problem: regenerate the watch scripts above, then
+offer once more). Either way, log the offer and the user's decision as one
+journal line.
+
 ## Discipline reminders (fixed)
 
 - Markdown is the record of truth; the heartbeat mirrors it, never invents.

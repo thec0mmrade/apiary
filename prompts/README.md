@@ -24,6 +24,11 @@ copies (instances) live in `instances/`.
   as executable scripts in the run dir, **both platform siblings**:
   `<RUN_DIR>/watch-tui.sh` and `<RUN_DIR>/watch-tui.ps1`, so the user runs one
   path on any OS instead of copying a command out of a transcript.
+- **Open the hive**: after emitting the watch scripts, every run-launching
+  template instructs the orchestrator to *offer* to open the window itself
+  (`hive.launch` — GUI terminal first, tmux fallback, focus handled where the
+  OS allows; the `watch-tui.*` pair is its payload). The offer is always a
+  question, never an action; declining is a full stop.
 
 ## Index
 

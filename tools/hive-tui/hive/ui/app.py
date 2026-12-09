@@ -26,6 +26,7 @@ from . import palette as P
 from .hive_canvas import HiveCanvas
 from .widgets import (HypTable, ImpactGrid, JournalLog, PaneSplit, PhaseChips, StatsBar, YieldChart,
                       bar_text, spark_text, status_text)
+from .wu import WuScreen
 
 APIARY_THEME = Theme(
     name="apiary",
@@ -69,6 +70,7 @@ class HiveApp(App):
         Binding("slash", "focus_search", "Search", show=False),
         Binding("escape", "blur", "Unfocus", show=False),
         Binding("r", "reload_commons", "Reload commons", show=False),
+        Binding("w", "wu", show=False),  # hidden chamber — undocumented on purpose
         Binding("q", "quit", "Quit"),
     ]
 
@@ -597,6 +599,11 @@ class HiveApp(App):
     def action_reload_commons(self) -> None:
         self._load_commons()
         self.notify("Commons reloaded.")
+
+    def action_wu(self) -> None:
+        if isinstance(self.screen, WuScreen):
+            return
+        self.push_screen(WuScreen())
 
     def get_system_commands(self, screen):
         yield from super().get_system_commands(screen)

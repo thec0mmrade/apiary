@@ -104,7 +104,10 @@ def test_prompt_library_invariants():
     universal = ("no hosted services", "≤1 req/s",
                  "CANONICAL FIELD NAMES ONLY", "Formats the hive reads",
                  "kill reasons", "disclosure", "cleanup ledger", "watch-tui.sh",
-                 "watch-tui.ps1")
+                 "watch-tui.ps1",
+                 "Open the hive (offer once, then launch)",  # launch offer pinned too
+                 "hive.launch", "Relay the launcher's output line verbatim",
+                 "log the offer and the user's decision")
     merge = ("evidence-first",)
     fanout = ("loopback", "EXPLORER (mandatory)", "<TARGET>", "<PIN>", "<SUBCAPS>",
               "claims before launch", "no re-derivation")

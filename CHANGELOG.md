@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Prompt library** (`prompts/`): fill-in orchestrator prompts for recurring runs — fan-out impact hunt, fan-out novelty hunt (related-work-check bar semantics), solo run (hunt type chosen at fill time), and campaign extension (the files-only round handoff pattern); instances record skill version, date, target pin, and deviations. The run contract in each template's fixed section is test-enforced with per-template contract sets (`test_docs_conformance.py`), and SKILL.md/CLAUDE.md point at the library
+- **Prompt library** (`prompts/`): fill-in orchestrator prompts for recurring runs — fan-out impact hunt, fan-out novelty hunt (related-work-check bar semantics), solo run (hunt type chosen at fill time), and campaign extension (the files-only round handoff pattern); instances record skill version, date, target pin, and deviations. The run contract in each template's fixed section is test-enforced with per-template contract sets (`test_docs_conformance.py`), and SKILL.md/CLAUDE.md point at the library. Every run-launching template now instructs the orchestrator to emit the hive-TUI watch command at launch — printed in chat and written as `<RUN_DIR>/watch-tui.sh`
 
 ## v1.5 — 2026-12-08
 

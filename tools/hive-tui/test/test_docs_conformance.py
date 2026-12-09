@@ -103,7 +103,7 @@ def test_prompt_library_invariants():
     # + append-only rules.
     universal = ("no hosted services", "≤1 req/s",
                  "CANONICAL FIELD NAMES ONLY", "Formats the hive reads",
-                 "kill reasons", "disclosure", "cleanup ledger")
+                 "kill reasons", "disclosure", "cleanup ledger", "watch-tui.sh")
     merge = ("evidence-first",)
     fanout = ("loopback", "EXPLORER (mandatory)", "<TARGET>", "<PIN>", "<SUBCAPS>",
               "claims before launch", "no re-derivation")

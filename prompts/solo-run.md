@@ -106,6 +106,23 @@ closes (they are valid results and get deposited).
 - Budget: <ENVELOPE> — harness-enforced; refuse the (N+1)-th; ≤1 req/s.
   Self-report any overage as an anomaly — never under-report.
 
+## Watch command (emit once the run is watchable)
+
+The user monitors the run live with the hive TUI. Compute the exact command
+from the actual paths on this machine and BOTH: print it in your reply, and
+write it as an executable script at <RUN_DIR>/watch-tui.sh —
+
+```sh
+#!/bin/sh
+# hive-tui watch command (regenerate if the TUI install moves)
+exec "<hive-tui-venv-python>" -m hive \
+  "<RUN_DIR>" --commons "<RUN_DIR>/commons" --target <TARGET_LOWER>
+```
+
+where <hive-tui-venv-python> is the installed skill clone's
+tools/hive-tui/.venv/bin/python (Windows alternative: watch-tui.ps1 with
+.venv\Scripts\python.exe).
+
 ## Wrap-up
 
 - Findings with full discovery chains (fragment → hypothesis → evidence →

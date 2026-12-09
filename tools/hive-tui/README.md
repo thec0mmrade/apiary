@@ -40,7 +40,9 @@ The launcher never re-derives TUI arguments: the payload is the run dir's own `w
 - **tmux** — `new-window -d` inside a session (never takes focus); a detached `hive-<target>` session when not in one, with the attach command printed.
 - **Manual** — the exact command, printed (exit 1).
 
-Exit codes: `0` opened (or tmux session started) · `1` not possible, manual command printed · `2` payload problem (missing or stale). `--terminal NAME` forces a specific terminal; `--dry-run` prints the decision without launching. macOS and the generic-Wayland branches are implemented from the documented behavior of other tools but have no hardware in this repo's verification loop; the niri, X11, and Windows paths are exercised by `test/test_launch.py` with injected seams.
+Exit codes: `0` opened (or tmux session started) · `1` not possible, manual command printed · `2` payload problem (missing or stale). `--terminal NAME` forces a specific terminal; `--dry-run` prints the decision without launching.
+
+Verification status: **niri** live (focus restore asserted), **Windows 10** live in the `apiary-wintest` VM — offline staged python + wheels, no-`wt` minimized fallback branch and both exit-2 branches exercised, dashboard confirmed rendering; the `wt` tab branch is unit-tested only (the VM image has no Windows Terminal). **macOS and generic-Wayland** branches are implemented from the documented behavior of other tools and unit-tested with injected seams — no such hardware in this repo's loop.
 
 
 ## What it reads

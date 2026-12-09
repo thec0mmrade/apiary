@@ -2,7 +2,7 @@ from conftest import COMMONS, FIXTURE_RUN, TEMPLATES
 
 from hive.parsers.claims import parse_claims
 from hive.parsers.commons import _traces, load_commons, parse_leads, parse_yields
-from hive.parsers.deposits import load_deposits
+from hive.parsers.deposits import load_deposits, parse_deposit
 from hive.parsers.evidence import parse_evidence
 from hive.parsers.journal import parse_journal
 from hive.parsers.ledger import parse_findings, parse_hypotheses
@@ -357,3 +357,31 @@ def test_deposit_events_target_hint_names_nonbuiltin_targets():
     evs2 = deposit_events(p)  # no hint: falls back to the builtin regex (no match → '')
     deps2 = [e for e in evs2 if e.type == "deposit"]
     assert deps2 and all(e.get("target") == "" for e in deps2)
+
+
+def test_deposit_paraphrased_section_titles():
+    """stigmergy.md prescribes typed sections ('## avoid', '## known-behaviors',
+    …) but agents paraphrase the titles — round D's F-3 wrote 'Proposed KB rows
+    (known-behaviors.md)' and the parser caught only 1 of 4 trace kinds."""
+    text = (
+        "# Deposits — Forager F-3 (round D) — for orchestrator verification/folding\n"
+        "\n"
+        "## Proposed KB rows (known-behaviors.md)\n"
+        "- KB-F3-1: ldap login name shortcuts resolve before policy eval\n"
+        "\n"
+        "## Proposed avoid.md rows (A-…)\n"
+        "- A-F3-6: WS objectManager anonymous upgrade is nil-principal only\n"
+        "\n"
+        "## Lead status updates\n"
+        "- L-13 CLOSED: family self-widening is allowed-by-design\n"
+        "\n"
+        "## New leads (draft-F3-D)\n"
+        "- L-F3-1: OIDC lookupconfig enabled=true unconditionally\n"
+        "\n"
+        "## Disclosure status\n"
+        "not disclosed (upstream archived)\n"
+    )
+    dep = parse_deposit(text, "F-3")
+    counts = {k: dep.count(k) for k in ("known-behaviors", "avoid", "open-leads", "claims-update")}
+    assert counts == {"known-behaviors": 1, "avoid": 1, "open-leads": 2, "claims-update": 0}
+    assert dep.count("yields") == 0  # 'Disclosure status' must not leak into a trace kind
